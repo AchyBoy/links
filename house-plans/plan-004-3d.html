@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Plan 004 - 3D roof model</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe7ee;font-family:-apple-system,Helvetica,Arial,sans-serif}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:none;display:block}
+#hud{position:fixed;left:0;right:0;top:0;padding:8px 10px calc(8px);background:rgba(255,255,255,.88);
+     box-shadow:0 1px 4px rgba(0,0,0,.15);padding-top:max(8px,env(safe-area-inset-top))}
+#hud h1{font-size:13px;margin:0 0 6px;white-space:normal;overflow-wrap:anywhere}
+#hud .b{display:flex;flex-wrap:wrap;gap:6px}
+button{font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid #888;background:#fff}
+button:active{background:#ccc}
+#leg{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));font-size:11px;color:#333;
+     background:rgba(255,255,255,.85);padding:5px 8px;border-radius:6px}
+.static #hud,.static #leg{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="hud"><h1 id="ttl"></h1><div class="b">
+<button data-v="front">Front</button><button data-v="back">Back</button><button data-v="east">East</button>
+<button data-v="west">West</button><button data-v="top">Top</button><button data-v="SE">3D</button></div></div>
+<div id="leg">drag to turn, pinch / scroll to zoom, two fingers to move. Walls light, roofs dark gray. N = back of the house.</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const D = {"volumes": [{"name": "main house", "color": "wall", "pts": [[-2.5365, -0.5365, 0.0, 18.8896], [14.25, -0.5365, 0.0, 27.2828], [31.0365, -0.5365, 0.0, 18.8896], [31.0365, 45.5365, 0.0, 18.8896], [14.25, 45.5365, 0.0, 27.2828], [-2.5365, 45.5365, 0.0, 18.8896]]}, {"name": "storage", "color": "wall", "pts": [[31.0365, 23.7318, 0.0, 15.15], [55.0547, 23.7318, 0.0, 9.1454], [55.0547, 32.2682, 0.0, 9.1454], [31.0365, 32.2682, 0.0, 15.15]]}, {"name": "owner's bump-out", "color": "wall", "pts": [[31.0365, 32.2682, 0.0, 15.15], [41.8229, 32.2682, 0.0, 12.4534], [41.8229, 45.5365, 0.0, 12.4534], [31.0365, 45.5365, 0.0, 15.15]]}, {"name": "bay nook", "color": "wall", "pts": [[22.75, 45.5365, 0.0, 10.2438], [24.75, 47.5365, 0.0, 9.7438], [27.75, 47.5365, 0.0, 9.7438], [29.75, 45.5365, 0.0, 10.2438]]}], "roofs": [{"id": "main_w", "kind": "main", "name": "main roof, west slope", "poly": [[-4.0365, -2.0365], [14.25, -2.0365], [14.25, 47.0365], [-4.0365, 47.0365]], "ref": [-2.536458333333333, -0.5364583333333334], "z0": 19.739583333333336, "grad": [0.5, 0]}, {"id": "main_e", "kind": "main", "name": "main roof, east slope", "poly": [[14.25, -2.0365], [32.5365, -2.0365], [32.5365, 47.0365], [14.25, 47.0365]], "ref": [31.036458333333336, -0.5364583333333334], "z0": 19.739583333333336, "grad": [-0.5, 0]}, {"id": "east_shed", "kind": "shed", "name": "carport / storage / bump-out shed (one plane)", "poly": [[31.0365, -0.5365], [55.0547, -0.5365], [55.0547, 32.2682], [41.8229, 32.2682], [41.8229, 45.5365], [31.0365, 45.5365]], "ref": [31.036458333333336, -0.5364583333333334], "z0": 16.0, "grad": [-0.25, 0]}, {"id": "front_porch", "kind": "porch", "name": "front porch", "poly": [[-2.5365, -8.5365], [31.0365, -8.5365], [31.0365, -0.5365], [-2.5365, -0.5365]], "ref": [-2.536458333333333, -0.5364583333333334], "z0": 13.0, "grad": [0, 0.3125]}, {"id": "wrap_side", "kind": "porch", "name": "wraparound porch, side leg", "poly": [[-12.5365, 26.5], [-2.5365, 26.5], [-2.5365, 45.5365], [-12.5365, 55.5365]], "ref": [-2.536458333333333, -0.5364583333333334], "z0": 13.0, "grad": [0.25, 0]}, {"id": "wrap_back", "kind": "porch", "name": "wraparound porch, back leg", "poly": [[-12.5365, 55.5365], [-2.5365, 45.5365], [17, 45.5365], [17, 55.5365]], "ref": [-2.536458333333333, 45.53645833333333], "z0": 13.0, "grad": [0, -0.25]}, {"id": "bay", "kind": "bay", "name": "bay nook shed (against the back wall)", "poly": [[22.75, 45.5365], [29.75, 45.5365], [27.75, 47.5365], [24.75, 47.5365]], "ref": [22.75, 45.53645833333333], "z0": 11.09375, "grad": [0, -0.25]}], "beams": [{"id": "CB1", "a": [54.38645833333334, 0.1317708333333295], "b": [54.38645833333334, 24.0], "z0": 8.3125, "z1": 9.3125}, {"id": "FPB", "a": [-2.286458333333333, -8.286458333333334], "b": [30.786458333333336, -8.286458333333334], "z0": 8.65, "z1": 9.65}, {"id": "BPB", "a": [-12.286458333333332, 55.28645833333333], "b": [16.75, 55.28645833333333], "z0": 8.65, "z1": 9.65}, {"id": "SPB", "a": [-12.286458333333332, 26.75], "b": [-12.286458333333332, 55.28645833333333], "z0": 8.65, "z1": 9.65}, {"id": "SEB", "a": [-12.286458333333332, 26.75], "b": [-2.536458333333333, 26.75], "z0": 8.65, "z1": 9.65}], "posts": [{"id": "PF1", "xy": [-2.286458333333333, -8.286458333333334], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PF2", "xy": [7.5, -8.286458333333334], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PF3", "xy": [17.88, -8.286458333333334], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PF4", "xy": [24.12, -8.286458333333334], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PF5", "xy": [30.786458333333336, -8.286458333333334], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PB1", "xy": [-12.286458333333332, 55.28645833333333], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PB2", "xy": [-1.1, 55.28645833333333], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PB3", "xy": [8.0, 55.28645833333333], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PB4", "xy": [16.75, 55.28645833333333], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PS1", "xy": [-12.286458333333332, 26.75], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PS2", "xy": [-12.286458333333332, 32.75], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PS3", "xy": [-12.286458333333332, 43.25], "z0": 0.8333333333333334, "z1": 8.65}, {"id": "PC1", "xy": [31.18645833333333, 0.1317708333333295], "z0": 0.6666666666666667, "z1": 14.112500000000002}, {"id": "PC2", "xy": [54.38645833333334, 0.1317708333333295], "z0": 0.6666666666666667, "z1": 8.3125}, {"id": "PC3", "xy": [54.38645833333334, 12.0], "z0": 0.6666666666666667, "z1": 8.3125}], "slabs": [{"name": "FRONT PORCH", "r": [-2.536458333333333, -8.536458333333334, 31.036458333333336, -0.5364583333333334], "z": 0.8333333333333334}, {"name": "BACK PORCH", "r": [-12.536458333333332, 45.53645833333333, 17, 55.53645833333333], "z": 0.8333333333333334}, {"name": "WRAP (SIDE)", "r": [-12.536458333333332, 26.5, -2.536458333333333, 45.53645833333333], "z": 0.8333333333333334}, {"name": "carport", "r": [31.036458333333336, -0.5364583333333334, 55.0546875, 23.731770833333332], "z": 0.6666666666666667}, {"name": "house", "r": [-2.536458333333333, -0.5364583333333334, 31.036458333333336, 45.53645833333333], "z": 1.0}], "tris": [{"name": "wrap gable end", "pts": [[-12.536458333333332, 26.5, 9.65], [-2.536458333333333, 26.5, 9.65], [-2.536458333333333, 26.5, 12.15]]}], "ops": [{"k": "door", "m": "1", "axis": "x", "c": -0.2682291666666667, "a": 18.5, "b": 21.0, "t": 0.5364583333333334, "z0": 1.0, "z1": 7.67}, {"k": "door", "m": "1", "axis": "x", "c": -0.2682291666666667, "a": 21.0, "b": 23.5, "t": 0.5364583333333334, "z0": 1.0, "z1": 7.67}, {"k": "door", "m": "2", "axis": "y", "c": 30.768229166666668, "a": 10.2, "b": 12.87, "t": 0.5364583333333334, "z0": 1.0, "z1": 7.67}, {"k": "door", "m": "3", "axis": "x", "c": 24, "a": 41.786458333333336, "b": 44.786458333333336, "t": 0.5364583333333334, "z0": 1.0, "z1": 7.67}, {"k": "slider", "m": "4", "axis": "y", "c": -2.2682291666666665, "a": 34.0, "b": 42.0, "t": 0.5364583333333334, "z0": 1.0, "z1": 7.67}, {"k": "window", "m": "D", "axis": "x", "c": -0.2682291666666667, "a": 1.65625, "b": 6.65625, "t": 0.5364583333333334, "z0": 4.5, "z1": 8.5}, {"k": "window", "m": "C", "axis": "x", "c": -0.2682291666666667, "a": 24.75, "b": 28.25, "t": 0.5364583333333334, "z0": 4.0, "z1": 9.0}, {"k": "window", "m": "B", "axis": "y", "c": -2.2682291666666665, "a": 17.5, "b": 22.5, "t": 0.5364583333333334, "z0": 4.0, "z1": 9.0}, {"k": "window", "m": "E", "axis": "x", "c": 45.268229166666664, "a": 2.15625, "b": 4.65625, "t": 0.5364583333333334, "z0": 4.0, "z1": 9.0}, {"k": "window", "m": "E", "axis": "x", "c": 45.268229166666664, "a": 10.15625, "b": 12.65625, "t": 0.5364583333333334, "z0": 4.0, "z1": 9.0}, {"k": "window", "m": "G", "axis": "x", "c": 47.268229166666664, "a": 25.0, "b": 27.5, "t": 0.5364583333333334, "z0": 4.0, "z1": 9.0}, {"k": "window", "m": "A", "axis": "x", "c": -0.2682291666666667, "a": 1.40625, "b": 7.40625, "t": 0.5364583333333334, "z0": 14.145833333333334, "z1": 19.145833333333336}, {"k": "window", "m": "F", "axis": "x", "c": -0.2682291666666667, "a": 11.45, "b": 13.45, "t": 0.5364583333333334, "z0": 16.145833333333336, "z1": 18.145833333333336}, {"k": "window", "m": "A", "axis": "x", "c": -0.2682291666666667, "a": 22.0, "b": 28.0, "t": 0.5364583333333334, "z0": 14.145833333333334, "z1": 19.145833333333336}], "roof_t": 0.85, "ff": 1.0, "center": [26.259114583333332, 23.499999999999996], "rev": "REV 11-28 I10", "title": "Plan 004 - Mat + Madi's barndominium - 3D roof model"};
+const qs = new URLSearchParams(location.search);
+const iso = qs.get('iso');
+if (iso) document.body.classList.add('static');
+document.getElementById('ttl').textContent = D.title + (D.rev ? '  (' + D.rev + ')' : '');
+const canvas = document.getElementById('c');
+const R = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe7ee);
+const V = (x, y, z) => new THREE.Vector3(x, z, -y);          // plan (x, y), height z -> three
+const cx = D.center[0], cy = D.center[1];
+const grp = new THREE.Group(); scene.add(grp);
+const mWall = new THREE.MeshLambertMaterial({color:0xfbf9f4, emissive:0x3a3a3a, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1});
+const mRoof = new THREE.MeshLambertMaterial({color:0x4d4f52, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1});
+const mRoofEdge = new THREE.MeshLambertMaterial({color:0x2e3032, side:THREE.DoubleSide});
+const mWood = new THREE.MeshLambertMaterial({color:0xffffff});
+const mSlab = new THREE.MeshLambertMaterial({color:0xb9b9b4});
+const mGlass = new THREE.MeshLambertMaterial({color:0x7f98ad, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+const mDoor = new THREE.MeshLambertMaterial({color:0x6b4a2b, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+const lineM = new THREE.LineBasicMaterial({color:0x111111});
+function edges(mesh, ang=20){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, ang), lineM); mesh.add(e); }
+function mesh(pos, idx, mat, ed=true){
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  if (idx) g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); grp.add(m); if (ed) edges(m); return m; }
+function quad(a, b, c, d, mat, ed=true){ return mesh([...a.toArray(), ...b.toArray(), ...c.toArray(), ...d.toArray()], [0,1,2, 0,2,3], mat, ed); }
+// wall volumes: one quad per outline edge, grade to the roof underside (gable tops come from the ridge points)
+for (const v of D.volumes){
+  const p = v.pts, n = p.length;
+  for (let i = 0; i < n; i++){ const a = p[i], b = p[(i+1)%n];
+    quad(V(a[0],a[1],a[2]), V(b[0],b[1],b[2]), V(b[0],b[1],b[3]), V(a[0],a[1],a[3]), mWall); }
+}
+// roofs: top surface from the plane, underside ROOF_T below, fascia strips on every edge
+const rz = (P, x, y) => P.z0 + P.grad[0]*(x-P.ref[0]) + P.grad[1]*(y-P.ref[1]);
+for (const P of D.roofs){
+  const sh = new THREE.Shape(P.poly.map(q => new THREE.Vector2(q[0], q[1])));
+  const tri = THREE.ShapeUtils.triangulateShape(sh.getPoints(), []);
+  const pts = P.poly;
+  for (const off of [0, -D.roof_t]){
+    const pos = []; for (const q of pts) pos.push(...V(q[0], q[1], rz(P, q[0], q[1]) + off).toArray());
+    const m = mesh(pos, tri.flat(), mRoof, off === 0);
+  }
+  for (let i = 0; i < pts.length; i++){ const a = pts[i], b = pts[(i+1)%pts.length];
+    const za = rz(P, a[0], a[1]), zb = rz(P, b[0], b[1]);
+    quad(V(a[0],a[1],za), V(b[0],b[1],zb), V(b[0],b[1],zb - D.roof_t), V(a[0],a[1],za - D.roof_t), mRoofEdge, false); }
+}
+function box(x0, y0, z0, x1, y1, z1, mat){
+  const g = new THREE.BoxGeometry(Math.abs(x1-x0), Math.abs(z1-z0), Math.abs(y1-y0));
+  const m = new THREE.Mesh(g, mat); m.position.copy(V((x0+x1)/2, (y0+y1)/2, (z0+z1)/2)); grp.add(m); edges(m); return m; }
+for (const p of D.posts) box(p.xy[0]-0.25, p.xy[1]-0.25, p.z0, p.xy[0]+0.25, p.xy[1]+0.25, p.z1, mWood);
+for (const b of D.beams){ const w = 0.25;
+  const x0 = Math.min(b.a[0], b.b[0]) - (b.a[0] === b.b[0] ? w : 0), x1 = Math.max(b.a[0], b.b[0]) + (b.a[0] === b.b[0] ? w : 0);
+  const y0 = Math.min(b.a[1], b.b[1]) - (b.a[1] === b.b[1] ? w : 0), y1 = Math.max(b.a[1], b.b[1]) + (b.a[1] === b.b[1] ? w : 0);
+  box(x0, y0, b.z0, x1, y1, b.z1, mWood); }
+for (const s of D.slabs) box(s.r[0], s.r[1], 0, s.r[2], s.r[3], s.z, mSlab);
+for (const t of D.tris) mesh(t.pts.flatMap(q => V(q[0], q[1], q[2]).toArray()), [0,1,2], mWall);
+for (const o of D.ops){ const mat = (o.k === 'window' || o.k === 'slider') ? mGlass : mDoor;
+  for (const s of [-1, 1]){ const c = o.c + s * (o.t/2 + 0.03);
+    if (o.axis === 'x') quad(V(o.a, c, o.z0), V(o.b, c, o.z0), V(o.b, c, o.z1), V(o.a, c, o.z1), mat, false);
+    else quad(V(c, o.a, o.z0), V(c, o.b, o.z0), V(c, o.b, o.z1), V(c, o.a, o.z1), mat, false); } }
+// ground + compass (plan +y = back of the house = north)
+const gnd = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({color:0xc9d8b6}));
+gnd.rotation.x = -Math.PI/2; gnd.position.set(cx, -0.02, -cy); scene.add(gnd);
+const cmp = new THREE.Group(); scene.add(cmp); cmp.position.copy(V(-30, cy + 10, 0.05));
+const arr = new THREE.Shape([new THREE.Vector2(0, 7), new THREE.Vector2(2.2, -3), new THREE.Vector2(0, -1.5), new THREE.Vector2(-2.2, -3)]);
+const am = new THREE.Mesh(new THREE.ShapeGeometry(arr), new THREE.MeshBasicMaterial({color:0xb03a2e, side:THREE.DoubleSide}));
+am.rotation.x = -Math.PI/2; cmp.add(am);
+function label(txt, size, color){ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = color; g.font = 'bold 100px Helvetica'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 64, 70);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)})); s.scale.set(size, size, 1); return s; }
+const nl = label('N', 6, '#b03a2e'); nl.position.set(0, 2, -11); cmp.add(nl);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f80, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 90, 40); scene.add(sun);
+const sun2 = new THREE.DirectionalLight(0xffffff, 0.5); sun2.position.set(70, 40, -60); scene.add(sun2);
+// cameras
+const target = V(cx, cy, 9);
+let cam;
+const VIEWS = {front:[0, -1, 0.18], back:[0, 1, 0.18], east:[1, 0, 0.18], west:[-1, 0, 0.18], top:[0, -0.001, 1],
+               SE:[1, -1, 0.75], SW:[-1, -1, 0.75], NE:[1, 1, 0.75], NW:[-1, 1, 0.75]};
+function size(){ const w = innerWidth, h = innerHeight; R.setSize(w, h);
+  if (cam.isPerspectiveCamera) cam.aspect = w/h; else { const s = 46, a = w/h; cam.left=-s*a; cam.right=s*a; cam.top=s; cam.bottom=-s; }
+  cam.updateProjectionMatrix(); }
+let ctl;
+function go(k){ const d = VIEWS[k]; const dir = V(d[0], d[1], 0).normalize(); const hz = Math.hypot(d[0], d[1]);
+  const asp = innerWidth / innerHeight; const L = iso ? 300 : (asp < 1 ? 120 / asp : 130); const el = d[2];
+  const pos = target.clone().add(dir.multiplyScalar(L * Math.cos(Math.atan2(el, hz)))).add(new THREE.Vector3(0, L * Math.sin(Math.atan2(el, hz)), 0));
+  cam.position.copy(pos); cam.up.set(0, 1, 0); if (k === 'top') cam.up.set(0, 0, -1);
+  cam.lookAt(target); if (ctl){ ctl.target.copy(target); ctl.update(); } }
+if (iso){ cam = new THREE.OrthographicCamera(-50, 50, 50, -50, 1, 2000); size(); go(iso);
+  const lab = document.createElement('div'); lab.textContent = iso + ' view';
+  lab.style.cssText = 'position:fixed;left:16px;top:12px;font:bold 28px Helvetica;color:#222'; document.body.appendChild(lab);
+} else { cam = new THREE.PerspectiveCamera(40, 1, 0.5, 3000); size();
+  ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI/2 - 0.02; go('SE'); }
+document.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.v));
+addEventListener('resize', size);
+(function loop(){ requestAnimationFrame(loop); if (ctl) ctl.update(); R.render(scene, cam); })();
+window.__ready = true;
+</script></body></html>
