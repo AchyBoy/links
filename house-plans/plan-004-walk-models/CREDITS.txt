@@ -1,0 +1,3 @@
+Plan 004 walk-through models (all CC0 1.0, public domain: https://creativecommons.org/publicdomain/zero/1.0/)
+- Furniture + fixtures: Kenney "Furniture Kit" 2.0, www.kenney.nl (CC0). Unchanged GLB files.
+- Figure: Quaternius "Universal Animation Library" (Standard), quaternius.com (CC0). Trimmed to Idle_Loop + Walk_Loop, recolored white.
