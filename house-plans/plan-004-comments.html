@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Plan 004 comments</title>
+<style>
+html,body{margin:0;height:100%;background:#f4f5f2;font-family:-apple-system,system-ui,sans-serif;color:#1d1d1f}
+#top{position:fixed;left:0;right:0;top:0;z-index:5;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.12);
+  padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+#top h1{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px}#top h1 small{font-weight:400;color:#777;font-size:12px}
+.tabs{display:flex;gap:6px;margin:0 0 6px}.tabs button,#sheets button{font:14px -apple-system,system-ui,sans-serif;padding:6px 11px;border-radius:16px;border:1px solid #9aa;background:#fff;color:#222}
+.tabs button.on,#sheets button.on{background:#0b5cad;border-color:#0b5cad;color:#fff}
+#sheets{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#sheets button{flex:none;padding:5px 10px}
+#sheets button i{font-style:normal;font-size:11px;background:#e8a33a;color:#fff;border-radius:8px;padding:0 5px;margin-left:4px}
+#vp{position:fixed;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;background:#e3e6e2}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}#stage img{display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#e8590c;color:#fff;font:700 14px/30px -apple-system,sans-serif;
+  text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:scale(var(--k,1))}
+.pin.fixed{background:#2f9e44}.pin.wont{background:#868e96}.pin.new{background:#0b5cad;animation:pp 1s infinite}@keyframes pp{50%{opacity:.55}}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(30,35,40,.82);color:#fff;
+  font-size:13px;padding:7px 12px;border-radius:16px;white-space:nowrap;pointer-events:none}
+#addbar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;justify-content:center;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96);box-shadow:0 -2px 8px rgba(0,0,0,.15);z-index:6}
+#addbar button{font:16px -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:10px;border:1px solid #9aa;background:#fff}
+#addbar .go{background:#0b5cad;border-color:#0b5cad;color:#fff;font-weight:600}
+#list{position:fixed;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;display:none;padding:10px 12px calc(20px + env(safe-area-inset-bottom))}
+.item{background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.item .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#666}.item .h b{color:#1d1d1f;font-size:15px}
+.item p{margin:6px 0 0;white-space:pre-wrap;word-wrap:break-word;font-size:15px}.item .r{font-size:12px;color:#888;margin-top:6px}
+#empty{color:#666;text-align:center;margin:30px 10px;font-size:15px}
+</style></head><body>
+<div id="top"><h1>Plan 004 comments <small id="rev"></small></h1>
+<div class="tabs"><button id="tS" class="on">Sheets</button><button id="tL">All comments</button><a id="tW" style="margin-left:auto;font-size:14px;align-self:center;color:#0b5cad">Walk-through</a></div>
+<div id="sheets"></div></div>
+<div id="vp"><div id="stage"><img id="img" alt=""></div></div>
+<div id="hint">Pinch to zoom. Tap a spot to comment.</div>
+<div id="addbar"><button class="go" id="add">Add comment here</button><button id="cancel">Cancel</button></div>
+<div id="list"></div>
+<script>window.PC_CFG = {"api":"https://api.jobhubgo.com","key":"NvG2WjjvD2omuf0ijV9sMYjs9JtssG3NEsyCh-Cq7q8","rev":"REV 11-30 I20","walk":"plan-004-walk.html","sheets":[{"id":"G-0","title":"Cover, sheet index, site plan","img":"plan-004-sheets/G-0.png?v=736b3ce6"},{"id":"A-1","title":"First floor plan","img":"plan-004-sheets/A-1.png?v=5dfa1337"},{"id":"A-1.1","title":"Loft plan","img":"plan-004-sheets/A-1.1.png?v=d5f468bf"},{"id":"A-2","title":"Elevations: front + left","img":"plan-004-sheets/A-2.png?v=92ba2119"},{"id":"A-3","title":"Elevations: back + right","img":"plan-004-sheets/A-3.png?v=9fe793d8"},{"id":"A-4","title":"Door + window schedule (tempered glass, egress)","img":"plan-004-sheets/A-4.png?v=0d014bed"},{"id":"S-1","title":"Foundation / slab","img":"plan-004-sheets/S-1.png?v=7de611a7"},{"id":"S-2","title":"First floor framing: wall types, headers, blocking","img":"plan-004-sheets/S-2.png?v=320f72ce"},{"id":"S-3","title":"Loft + attic floor framing","img":"plan-004-sheets/S-3.png?v=181d7f75"},{"id":"S-4","title":"Roof framing (truss layout)","img":"plan-004-sheets/S-4.png?v=bd86d631"},{"id":"S-5","title":"Sections, loft headroom, wind + structure","img":"plan-004-sheets/S-5.png?v=8616b5ec"},{"id":"E-1","title":"Electrical: first floor","img":"plan-004-sheets/E-1.png?v=1aa671ac"},{"id":"E-2","title":"Electrical: loft, panel schedule, load calc summary","img":"plan-004-sheets/E-2.png?v=65acbea2"},{"id":"E-3","title":"Load calculation (NEC 220.82)","img":"plan-004-sheets/E-3.png?v=549ea387"}]};</script>
+<script src="plan-comments.js?v=2312782e"></script>
+<script>
+const C = PC_CFG, $ = id => document.getElementById(id);
+$('rev').textContent = C.rev; $('tW').href = C.walk;
+const vp = $('vp'), stage = $('stage'), img = $('img');
+let cur = null, k = 1, tx = 0, ty = 0, iw = 0, ih = 0, tmp = null, tab = 'S';
+function layout(){ const h = $('top').offsetHeight; vp.style.top = h + 'px'; $('list').style.top = h + 'px'; }
+function apply(){ stage.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; stage.style.setProperty('--k', 1 / k); }
+function fit(){ const w = vp.clientWidth, h = vp.clientHeight; k = Math.min(w / iw, h / ih); tx = (w - iw * k) / 2; ty = (h - ih * k) / 2; apply(); }
+function counts(){ const n = {}; for (const p of PC.pins()) if (p.kind === 'sheet' && p.status === 'open') n[p.sheet] = (n[p.sheet] || 0) + 1; return n; }
+function sheetBar(){ const n = counts();
+  $('sheets').innerHTML = C.sheets.map(s => `<button data-s="${s.id}" class="${cur && cur.id === s.id ? 'on' : ''}" title="${PC.esc(s.title)}">${s.id}${n[s.id] ? `<i>${n[s.id]}</i>` : ''}</button>`).join('');
+  $('sheets').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.s)); }
+function drawPins(){ stage.querySelectorAll('.pin').forEach(p => p.remove());
+  for (const p of PC.pins()) if (p.kind === 'sheet' && cur && p.sheet === cur.id){
+    const d = document.createElement('div'); d.className = 'pin ' + (p.status !== 'open' ? p.status : ''); d.dataset.id = p.id;
+    d.textContent = PC.num(p.id); d.style.left = (p.x * iw) + 'px'; d.style.top = (p.y * ih) + 'px'; stage.appendChild(d); }
+  if (tmp){ const d = document.createElement('div'); d.className = 'pin new'; d.textContent = '+'; d.style.left = (tmp.x * iw) + 'px'; d.style.top = (tmp.y * ih) + 'px'; stage.appendChild(d); } }
+function show(id, then){ cur = C.sheets.find(s => s.id === id) || C.sheets[1]; tmp = null; $('addbar').style.display = 'none';
+  history.replaceState(null, '', '#' + cur.id); sheetBar();
+  img.onload = () => { iw = img.naturalWidth; ih = img.naturalHeight; img.style.width = iw + 'px'; img.style.height = ih + 'px'; fit(); drawPins(); if (then) then(); };
+  img.src = cur.img; }
+function focus(p){ const w = vp.clientWidth, h = vp.clientHeight; k = Math.max(k, Math.min(w / iw, h / ih) * 3);
+  tx = w / 2 - p.x * iw * k; ty = h / 2.6 - p.y * ih * k; apply(); }
+// gestures: one finger pans, two pinch, a still tap pins (or opens a pin)
+const P = new Map(); let g = null, tap = null;
+vp.addEventListener('pointerdown', e => { vp.setPointerCapture(e.pointerId); P.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  tap = P.size === 1 ? {x:e.clientX, y:e.clientY, t:Date.now(), el:document.elementFromPoint(e.clientX, e.clientY)} : null; g = null; });
+vp.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId), n = {x:e.clientX, y:e.clientY};
+  if (tap && Math.hypot(n.x - tap.x, n.y - tap.y) > 8) tap = null;
+  if (P.size === 1){ tx += n.x - o.x; ty += n.y - o.y; }
+  else if (P.size === 2){ const [a, b] = [...P.entries()].map(([id, v]) => id === e.pointerId ? n : v);
+    const d = Math.hypot(a.x - b.x, a.y - b.y), m = {x:(a.x + b.x) / 2, y:(a.y + b.y) / 2};
+    if (g){ const r = vp.getBoundingClientRect(), s = Math.max(0.05, Math.min(6, k * d / g.d)) / k;
+      tx = (m.x - r.left) - ((g.m.x - r.left) - tx) * s + 0; ty = (m.y - r.top) - ((g.m.y - r.top) - ty) * s; k *= s; }
+    g = {d, m}; }
+  P.set(e.pointerId, n); apply(); });
+const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (P.size < 2) g = null;
+  if (tap && e.type === 'pointerup' && Date.now() - tap.t < 500){
+    const el = tap.el && tap.el.closest ? tap.el.closest('.pin[data-id]') : null;
+    if (el) PC.openThread(el.dataset.id, {changed: refresh});
+    else { const r = vp.getBoundingClientRect(), x = ((tap.x - r.left) - tx) / k / iw, y = ((tap.y - r.top) - ty) / k / ih;
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1){ tmp = {x, y}; drawPins(); $('addbar').style.display = 'flex'; $('hint').style.display = 'none'; } } }
+  tap = null; };
+vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+vp.addEventListener('wheel', e => { e.preventDefault(); const r = vp.getBoundingClientRect(), s = Math.exp(-e.deltaY * 0.002);
+  tx = (e.clientX - r.left) - ((e.clientX - r.left) - tx) * s; ty = (e.clientY - r.top) - ((e.clientY - r.top) - ty) * s; k *= s; apply(); }, {passive:false});
+$('cancel').onclick = () => { tmp = null; drawPins(); $('addbar').style.display = 'none'; $('hint').style.display = ''; };
+$('add').onclick = () => PC.openForm({kind:'sheet', sheet:cur.id, x:tmp.x.toFixed(5), y:tmp.y.toFixed(5)}, 'Sheet ' + cur.id + ': ' + cur.title,
+  c => { tmp = null; $('addbar').style.display = 'none'; $('hint').style.display = ''; refresh(); PC.openThread(c.id, {changed: refresh}); });
+function list(){ const ps = PC.pins().slice().reverse();
+  $('list').innerHTML = ps.length ? ps.map(p => { const n = PC.replies(p.id).length;
+    return `<div class="item" data-id="${p.id}"><div class="h"><b>#${PC.num(p.id)}</b><span>${PC.esc(PC.whereText(p))}</span>${PC.statusHtml(p)}</div>
+      <p>${PC.esc(p.body || '(photo)')}</p><div class="r">${PC.esc(p.author)} · ${PC.when(p.created_at)}${n ? ` · ${n} repl${n > 1 ? 'ies' : 'y'}` : ''}${p.photo_url ? ' · photo' : ''}</div></div>`; }).join('')
+    : '<div id="empty">No comments yet. Open a sheet, tap a spot, then Add comment.</div>';
+  $('list').querySelectorAll('.item').forEach(el => el.onclick = () => { const p = PC.all.find(x => x.id === el.dataset.id);
+    const goto = p.kind === 'walk' ? {label:'Show in walk', fn:() => { location.href = C.walk + '?pin=' + p.id; }}
+      : {label:'Show on ' + p.sheet, fn:() => { setTab('S'); show(p.sheet, () => focus(p)); }};
+    PC.openThread(p.id, {goto, changed: refresh}); }); }
+function setTab(t){ tab = t; $('tS').classList.toggle('on', t === 'S'); $('tL').classList.toggle('on', t === 'L');
+  $('sheets').style.display = vp.style.display = t === 'S' ? '' : 'none'; $('hint').style.display = t === 'S' && !tmp ? '' : 'none';
+  $('list').style.display = t === 'L' ? 'block' : 'none'; if (t === 'S' && !tmp) $('addbar').style.display = 'none'; layout(); if (t === 'L') list(); }
+$('tS').onclick = () => setTab('S'); $('tL').onclick = () => setTab('L');
+async function refresh(){ try { await PC.load(); } catch (e) {} sheetBar(); drawPins(); if (tab === 'L') list(); }
+addEventListener('resize', () => { layout(); if (iw) fit(); });
+layout();
+const h = location.hash.slice(1), pinQ = new URLSearchParams(location.search).get('pin');
+PC.load().catch(() => {}).then(() => {
+  const p = pinQ && PC.all.find(x => x.id === pinQ && x.kind === 'sheet');
+  if (p) show(p.sheet, () => { focus(p); PC.openThread(p.id, {changed: refresh}); });
+  else if (h === 'list') { show('A-1'); setTab('L'); }
+  else show(C.sheets.some(s => s.id === h) ? h : 'A-1');
+});
+window.__pc = {show, focus, setTab, refresh, state: () => ({cur: cur && cur.id, k, tx, ty, iw, ih})};
+</script></body></html>
