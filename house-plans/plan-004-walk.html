@@ -22,7 +22,7 @@ button:active{background:#d8e2e8}
 #where{position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));font-size:12px;color:#333;background:rgba(255,255,255,.8);
   padding:3px 7px;border-radius:6px}
 </style>
-<script>window.PC_CFG = {"api":"https://api.jobhubgo.com","key":"NvG2WjjvD2omuf0ijV9sMYjs9JtssG3NEsyCh-Cq7q8","rev":"REV 12-01 I23","walk":"plan-004-walk.html"};</script><script src="plan-comments.js?v=2312782e"></script>
+<script>window.PC_CFG = {"api":"https://api.jobhubgo.com","key":"NvG2WjjvD2omuf0ijV9sMYjs9JtssG3NEsyCh-Cq7q8","rev":"REV 12-01 I23","walk":"plan-004-walk.html"};</script><script src="plan-comments.js?v=f36f68fa"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
@@ -364,6 +364,7 @@ document.getElementById('pcadd').onclick = () => { if (!window.PC) return; const
 function goPin(id){ const p = PC.all.find(x => x.id === id && x.kind === 'walk'); if (!p) return false;
   S.mode = p.room === 'Stair' ? 'st' : (p.level === '2' ? '2' : '1'); S.x = p.wx; S.y = p.wy; S.z = S.zt = groundZ(S.x, S.y); S.speed = 0;
   PC.openThread(id, {changed: drawPins}); return true; }
+if (window.PC){ PC.onChange = drawPins; PC.onView = id => goPin(id) || PC.openThread(id, {changed: drawPins}); }
 if (window.PC) PC.load().then(() => { drawPins(); const q = new URLSearchParams(location.search).get('pin'); if (q) goPin(q); }).catch(() => {});
 window.__walk.pins = () => pinG.children.length; window.__walk.goPin = goPin; window.__walk.room = roomAt;
 

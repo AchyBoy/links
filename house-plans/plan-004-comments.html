@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;background:#f4f5f2;font-family:-apple-system,syst
 #stage{position:absolute;left:0;top:0;transform-origin:0 0}#stage img{display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 .pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#e8590c;color:#fff;font:700 14px/30px -apple-system,sans-serif;
   text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:scale(var(--k,1))}
+.pin.unread::after{content:'';position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#1f3a5f;border:2px solid #fff;box-shadow:0 0 0 1.5px #c8a45a}
 .pin.fixed{background:#2f9e44}.pin.wont{background:#868e96}.pin.new{background:#0b5cad;animation:pp 1s infinite}@keyframes pp{50%{opacity:.55}}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(30,35,40,.82);color:#fff;
   font-size:13px;padding:7px 12px;border-radius:16px;white-space:nowrap;pointer-events:none}
@@ -35,7 +36,7 @@ html,body{margin:0;height:100%;background:#f4f5f2;font-family:-apple-system,syst
 <div id="addbar"><button class="go" id="add">Add comment here</button><button id="cancel">Cancel</button></div>
 <div id="list"></div>
 <script>window.PC_CFG = {"api":"https://api.jobhubgo.com","key":"NvG2WjjvD2omuf0ijV9sMYjs9JtssG3NEsyCh-Cq7q8","rev":"REV 12-01 I23","walk":"plan-004-walk.html","sheets":[{"id":"G-0","title":"Cover, sheet index, site plan","img":"plan-004-sheets/G-0.png?v=ca36dc8e"},{"id":"A-1","title":"First floor plan","img":"plan-004-sheets/A-1.png?v=4a369f7c"},{"id":"A-1.1","title":"Loft plan","img":"plan-004-sheets/A-1.1.png?v=49daecd3"},{"id":"A-2","title":"Elevations: front + left","img":"plan-004-sheets/A-2.png?v=47f97d17"},{"id":"A-3","title":"Elevations: back + right","img":"plan-004-sheets/A-3.png?v=baf8125e"},{"id":"A-4","title":"Door + window schedule (tempered glass, egress)","img":"plan-004-sheets/A-4.png?v=2d06a9b7"},{"id":"S-1","title":"Foundation / slab","img":"plan-004-sheets/S-1.png?v=8d80fb6f"},{"id":"S-2","title":"First floor framing: wall types, headers, blocking","img":"plan-004-sheets/S-2.png?v=6877a140"},{"id":"S-3","title":"Loft + attic floor framing","img":"plan-004-sheets/S-3.png?v=45aff6f6"},{"id":"S-4","title":"Roof framing (truss layout)","img":"plan-004-sheets/S-4.png?v=5a5c1621"},{"id":"S-5","title":"Sections, loft headroom, wind + structure","img":"plan-004-sheets/S-5.png?v=6d7cf92f"},{"id":"E-1","title":"Electrical: first floor","img":"plan-004-sheets/E-1.png?v=368ba22c"},{"id":"E-2","title":"Electrical: loft, panel schedule, load calc summary","img":"plan-004-sheets/E-2.png?v=198adfbb"},{"id":"E-3","title":"Load calculation (NEC 220.82)","img":"plan-004-sheets/E-3.png?v=549ea387"}]};</script>
-<script src="plan-comments.js?v=2312782e"></script>
+<script src="plan-comments.js?v=f36f68fa"></script>
 <script>
 const C = PC_CFG, $ = id => document.getElementById(id);
 $('rev').textContent = C.rev; $('tW').href = C.walk;
@@ -50,7 +51,7 @@ function sheetBar(){ const n = counts();
   $('sheets').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.s)); }
 function drawPins(){ stage.querySelectorAll('.pin').forEach(p => p.remove());
   for (const p of PC.pins()) if (p.kind === 'sheet' && cur && p.sheet === cur.id){
-    const d = document.createElement('div'); d.className = 'pin ' + (p.status !== 'open' ? p.status : ''); d.dataset.id = p.id;
+    const d = document.createElement('div'); d.className = 'pin ' + (p.status !== 'open' ? p.status : '') + (PC.unreadOn(p.id) ? ' unread' : ''); d.dataset.id = p.id;
     d.textContent = PC.num(p.id); d.style.left = (p.x * iw) + 'px'; d.style.top = (p.y * ih) + 'px'; stage.appendChild(d); }
   if (tmp){ const d = document.createElement('div'); d.className = 'pin new'; d.textContent = '+'; d.style.left = (tmp.x * iw) + 'px'; d.style.top = (tmp.y * ih) + 'px'; stage.appendChild(d); } }
 function show(id, then){ cur = C.sheets.find(s => s.id === id) || C.sheets[1]; tmp = null; $('addbar').style.display = 'none';
@@ -87,7 +88,7 @@ $('add').onclick = () => PC.openForm({kind:'sheet', sheet:cur.id, x:tmp.x.toFixe
   c => { tmp = null; $('addbar').style.display = 'none'; $('hint').style.display = ''; refresh(); PC.openThread(c.id, {changed: refresh}); });
 function list(){ const ps = PC.pins().slice().reverse();
   $('list').innerHTML = ps.length ? ps.map(p => { const n = PC.replies(p.id).length;
-    return `<div class="item" data-id="${p.id}"><div class="h"><b>#${PC.num(p.id)}</b><span>${PC.esc(PC.whereText(p))}</span>${PC.statusHtml(p)}</div>
+    return `<div class="item" data-id="${p.id}"><div class="h"><b>#${PC.num(p.id)}</b><span>${PC.esc(PC.whereText(p))}</span>${PC.statusHtml(p)}${PC.unreadOn(p.id) ? '<span class="pc-new">New reply</span>' : ''}</div>
       <p>${PC.esc(p.body || '(photo)')}</p><div class="r">${PC.esc(p.author)} · ${PC.when(p.created_at)}${n ? ` · ${n} repl${n > 1 ? 'ies' : 'y'}` : ''}${p.photo_url ? ' · photo' : ''}</div></div>`; }).join('')
     : '<div id="empty">No comments yet. Open a sheet, tap a spot, then Add comment.</div>';
   $('list').querySelectorAll('.item').forEach(el => el.onclick = () => { const p = PC.all.find(x => x.id === el.dataset.id);
@@ -108,5 +109,9 @@ PC.load().catch(() => {}).then(() => {
   else if (h === 'list') { show('A-1'); setTab('L'); }
   else show(C.sheets.some(s => s.id === h) ? h : 'A-1');
 });
+PC.onChange = () => { sheetBar(); drawPins(); if (tab === 'L') list(); };
+PC.onView = id => { const p = PC.all.find(x => x.id === id); if (!p) return;
+  if (p.kind === 'walk') return PC.openThread(id, {goto:{label:'Show in walk', fn:() => { location.href = C.walk + '?pin=' + p.id; }}, changed: refresh});
+  setTab('S'); show(p.sheet, () => { focus(p); PC.openThread(id, {changed: refresh}); }); };
 window.__pc = {show, focus, setTab, refresh, state: () => ({cur: cur && cur.id, k, tx, ty, iw, ih})};
 </script></body></html>
