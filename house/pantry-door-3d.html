@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pantry door 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#f3f1ec;font-family:-apple-system,Helvetica,Arial,sans-serif;overflow:hidden}
+  #c{position:fixed;inset:0}
+  .bar{position:fixed;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+  .row{display:flex;align-items:center;gap:12px}
+  input[type=range]{flex:1;height:34px;accent-color:#222}
+  button{font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid #222;background:#222;color:#fff}
+  button.alt{background:#fff;color:#222}
+  .top{position:fixed;top:0;left:0;right:0;box-sizing:border-box;overflow-wrap:break-word;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(255,255,255,.9);font-size:14px;line-height:1.35}
+  .top b{font-size:17px}
+  .hint{font-size:12px;color:#666;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><b>Pantry bifold barn door</b><br>
+Two black panels 20" x 99 1/2", gold pulls, 40" pair centered over the door. Folds and stands out toward the cooktop side.
+<div class="hint">Drag to turn it, pinch to zoom. Room is approximate.</div></div>
+<div class="bar">
+  <div class="row"><span style="font-size:14px">Closed</span><input id="t" type="range" min="0" max="1000" value="0"><span style="font-size:14px">Open</span></div>
+  <div class="row" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <button id="play">Open / close</button>
+    <button id="lab" class="alt">Labels on</button>
+    <button id="front" class="alt">Front</button>
+    <button id="side" class="alt">Side</button>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+// Units: inches. x along the wall (cooktop side = negative x), y up, z out into the kitchen.
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf3f1ec);
+const camera=new THREE.PerspectiveCamera(40,1,1,2000);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true; controls.target.set(0,55,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a0,1.0));
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-60,140,160); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-120,right:120,top:160,bottom:-20});
+scene.add(sun);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
+const wallM=M(0xf7f4ee), trimM=M(0xffffff,{roughness:.5}), floorM=M(0xb98d5f), black=M(0x1b1b1d,{roughness:.55}),
+      blackSoft=M(0x2a2a2d,{roughness:.6}), gold=M(0xd4af37,{metalness:.9,roughness:.25}), steel=M(0x111111,{metalness:.6,roughness:.4}),
+      cabM=M(0xf2efe8), topM=M(0xd9d4ca,{roughness:.35}), pantryM=M(0x6b6255), shelfM=M(0xe9e2d4);
+function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
+
+// Room numbers (from Andrew's measurements)
+const OW=32.625, OH=96, TR=3.5, OX=OW/2, TOX=OX+TR;          // opening, trim
+const cookCounterX=-(OX+10.25), ovenCounterX=OX+6.875;        // counters start
+const crownX=TOX+4, crownY=OH+TR+2;                            // crown on oven side only
+const PW=19.9375, PH=99.5, PT=1.5, GAP=0.5, PAIR=40;          // panels
+const zb=1.0;                                                  // door back face off the wall
+
+// Floor + wall with the opening
+box(240,1,140,floorM,0,-0.5,50);
+const WT=4.5, WH=120;
+box(120-OX,WH,WT,wallM,-(OX+(120-OX)/2),WH/2,-WT/2);
+box(120-OX,WH,WT,wallM,(OX+(120-OX)/2),WH/2,-WT/2);
+box(OW,WH-OH,WT,wallM,0,OH+(WH-OH)/2,-WT/2);
+// pantry inside
+box(OW+20,OH,1,pantryM,0,OH/2,-40); box(1,OH,36,pantryM,-(OX+10),OH/2,-22); box(1,OH,36,pantryM,(OX+10),OH/2,-22);
+for(const y of [20,38,56,74]) box(OW+18,1,14,shelfM,0,y,-32);
+// trim
+box(TR,OH+TR,0.75,trimM,-(OX+TR/2),(OH+TR)/2,0.375); box(TR,OH+TR,0.75,trimM,(OX+TR/2),(OH+TR)/2,0.375);
+box(OW+2*TR,TR,0.75,trimM,0,OH+TR/2,0.375);
+// cooktop side counter
+const cookLen=110+cookCounterX; box(cookLen,34.5,24,cabM,cookCounterX-cookLen/2,17.25,12); box(cookLen,1.5,25.5,topM,cookCounterX-cookLen/2,35.25,12.75);
+// cooktop on it
+box(30,0.6,21,M(0x222222,{roughness:.3}),cookCounterX-cookLen+40,36.3,12.5);
+// oven side counter + upper cabinet + crown
+const ovLen=110-ovenCounterX; box(ovLen,34.5,24,cabM,ovenCounterX+ovLen/2,17.25,12); box(ovLen,1.5,25.5,topM,ovenCounterX+ovLen/2,35.25,12.75);
+const upLen=110-crownX; box(upLen,crownY-54,13,cabM,crownX+upLen/2,54+(crownY-54)/2,6.5);
+box(upLen+1,4,15,trimM,crownX+upLen/2,crownY+2,7.5);
+
+// Header + rail (44", cut from the 52" kit)
+const HY=PH+GAP+0.5, HH=5.5;
+box(46,HH,0.75,wallM.clone(),0,HY+HH/2,0.375+0.0);
+const railY=HY+3.2, railZ=zb+PT/2;
+box(44,1.6,0.24,steel,0,railY,railZ);
+for(const x of [-20,0,20]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,railZ-0.75,16),steel);s.rotation.x=Math.PI/2;s.position.set(x,railY,(railZ+0.75)/2);scene.add(s);}
+
+// One panel: planks behind, black frame in front (all painted black)
+function panel(withPullAt){
+  const g=new THREE.Group();
+  const plankW=[4.47,5.5,5.5,4.47]; let x=0;
+  for(const w of plankW){box(w-0.08,PH,0.75,blackSoft,x+w/2,PH/2,0.375,g);x+=w;}
+  const fz=0.75+0.375;
+  box(3.5,PH,0.75,black,1.75,PH/2,fz,g); box(3.5,PH,0.75,black,PW-1.75,PH/2,fz,g);
+  const rw=PW-7;
+  box(rw,5.5,0.75,black,PW/2,PH-2.75,fz,g);
+  box(rw,3.5,0.75,black,PW/2,46+1.75,fz,g);
+  box(rw,7.25,0.75,black,PW/2,3.625,fz,g);
+  // gold pull on the middle edge
+  const px=withPullAt==='right'?PW-1.75:1.75;
+  box(0.6,12,0.6,gold,px,40,PT+1.1,g);
+  box(0.4,0.4,1.0,gold,px,45.5,PT+0.5,g); box(0.4,0.4,1.0,gold,px,34.5,PT+0.5,g);
+  return g;
+}
+// A pivots at the cooktop end; B is hinged to A and its free end rolls on the rail
+const A=new THREE.Group(), B=new THREE.Group();
+const pa=panel('right'), pb=panel('left'); pa.position.y=GAP; pb.position.y=GAP;
+A.add(pa); B.add(pb); scene.add(A,B);
+const roller=()=>{const r=new THREE.Group();const w=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.8,24),steel);w.rotation.x=Math.PI/2;w.position.y=railY+1.2;r.add(w);box(1.2,railY-PH-GAP+1.2,0.3,steel,0,(PH+GAP+railY+1.2)/2,0,r);return r;};
+const rA=roller(), rB=roller(); scene.add(rA,rB);
+box(1.6,2.4,1.4,steel,-PAIR/2+1.4,railY,railZ+0.9); // U-block (locks the pivot roller)
+
+const pivotX=-PAIR/2;
+function setOpen(t){
+  const th=t*Math.PI/2*0.985;
+  A.position.set(pivotX,0,zb); A.rotation.y=-th;
+  const P=new THREE.Vector3(pivotX+PW*Math.cos(th),0,zb+PW*Math.sin(th));
+  B.position.copy(P); B.rotation.y=th;
+  const Qx=pivotX+2*PW*Math.cos(th)+ (1-t)*0.0625*2;
+  rA.position.set(pivotX+1.2,0,railZ); rB.position.set(Qx-1.2,0,railZ);
+}
+setOpen(0);
+
+// Labels
+const labels=[];
+function label(text,x,y,z,color='#1846b0',size=1){
+  const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='bold 44px -apple-system,Helvetica,Arial';
+  const w=ctx.measureText(text).width+28;c.width=w;c.height=64;
+  ctx.font='bold 44px -apple-system,Helvetica,Arial';ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(0,0,w,64);ctx.fillStyle=color;ctx.textBaseline='middle';ctx.fillText(text,14,33);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  s.scale.set(w/64*5*size,5*size,1);s.position.set(x,y,z);s.renderOrder=10;scene.add(s);labels.push(s);return s;}
+label('40" pair (two 20" panels)',0,-6,30);
+label('99 1/2" tall, 1/2" off floor',30,60,6);
+label('Rail 44" (cut 8" off the 52")',0,railY+7,4);
+label('Cooktop side',cookCounterX-12,46,24,'#333');
+label('Oven side',ovenCounterX+10,46,24,'#333');
+label('Crown 4" past trim',crownX+8,crownY+9,10,'#b01818',.8);
+label('Pivot + U-block here',pivotX-6,railY+13,4,'#b01818',.8);
+label('Gold pulls',0,52,8,'#9a7a10',.8);
+
+// UI
+const t=document.getElementById('t');let cur=0,target=null;
+t.oninput=()=>{target=null;cur=t.value/1000;setOpen(cur);};
+document.getElementById('play').onclick=()=>{target=cur<0.5?1:0;};
+let labOn=true;document.getElementById('lab').onclick=e=>{labOn=!labOn;labels.forEach(l=>l.visible=labOn);e.target.textContent=labOn?'Labels on':'Labels off';};
+function view(p){camera.position.set(...p);controls.target.set(6,55,10);controls.update();}
+document.getElementById('front').onclick=()=>view([0,62,175]);
+document.getElementById('side').onclick=()=>view([-120,80,130]);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();view(innerWidth<innerHeight?[-45,70,235]:[-80,75,150]);
+const q=new URLSearchParams(location.search);if(q.has('open')){cur=+q.get('open');t.value=cur*1000;setOpen(cur);}
+(function loop(){requestAnimationFrame(loop);
+  if(target!==null){const d=target-cur;if(Math.abs(d)<0.004){cur=target;target=null;}else cur+=Math.sign(d)*0.012;setOpen(cur);t.value=cur*1000;}
+  controls.update();renderer.render(scene,camera);})();
+</script>
+</body>
+</html>
