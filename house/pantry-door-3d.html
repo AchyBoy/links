@@ -6,7 +6,10 @@
 <title>Pantry door 3D</title>
 <style>
   html,body{margin:0;height:100%;background:#f3f1ec;font-family:-apple-system,Helvetica,Arial,sans-serif;overflow:hidden}
-  #c{position:fixed;inset:0}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .pad{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(3,46px);gap:6px}
+  .pad button{padding:0;height:46px;font-size:20px;background:rgba(255,255,255,.88);color:#222;border:1px solid #999}
+  .pad .z{font-size:24px}
   .bar{position:fixed;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);box-shadow:0 -2px 12px rgba(0,0,0,.12)}
   .row{display:flex;align-items:center;gap:12px}
   input[type=range]{flex:1;height:34px;accent-color:#222}
@@ -21,7 +24,12 @@
 <canvas id="c"></canvas>
 <div class="top"><b>Pantry bifold barn door</b><br>
 Two black panels 20" x 99 1/2", gold pulls, 40" pair centered over the door. Folds and stands out toward the cooktop side.
-<div class="hint">Drag to turn it, pinch to zoom. Room is approximate.</div></div>
+<div class="hint">One finger moves it, two fingers zoom and turn, or use the arrows. Room is approximate.</div></div>
+<div class="pad">
+  <button data-a="rl" title="turn left">&#10226;</button><button data-a="up">&#9650;</button><button data-a="rr" title="turn right">&#10227;</button>
+  <button data-a="left">&#9664;</button><button data-a="home" style="font-size:14px">Reset</button><button data-a="right">&#9654;</button>
+  <button data-a="in" class="z">+</button><button data-a="down">&#9660;</button><button data-a="out" class="z">&minus;</button>
+</div>
 <div class="bar">
   <div class="row"><span style="font-size:14px">Closed</span><input id="t" type="range" min="0" max="1000" value="0"><span style="font-size:14px">Open</span></div>
   <div class="row" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -45,6 +53,9 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf3f1ec);
 const camera=new THREE.PerspectiveCamera(40,1,1,2000);
 const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.target.set(0,55,10);
+controls.screenSpacePanning=true;
+controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};
 scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a0,1.0));
 const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-60,140,160); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-120,right:120,top:160,bottom:-20});
@@ -152,8 +163,28 @@ let labOn=true;document.getElementById('lab').onclick=e=>{labOn=!labOn;labels.fo
 function view(p){camera.position.set(...p);controls.target.set(6,55,10);controls.update();}
 document.getElementById('front').onclick=()=>view([0,62,175]);
 document.getElementById('side').onclick=()=>view([-120,80,130]);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);resize();view(innerWidth<innerHeight?[-45,70,235]:[-80,75,150]);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,true);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();view(innerWidth<innerHeight?[-45,70,235]:[-80,75,150]);setTimeout(()=>{resize();},300);
+function home(){view(innerWidth<innerHeight?[-45,70,235]:[-80,75,150]);}
+function act(a){
+  const off=camera.position.clone().sub(controls.target), dist=off.length();
+  const right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0), up=new THREE.Vector3().setFromMatrixColumn(camera.matrix,1);
+  const step=dist*0.06; let mv=null;
+  if(a==='left')mv=right.multiplyScalar(-step); if(a==='right')mv=right.multiplyScalar(step);
+  if(a==='up')mv=up.multiplyScalar(step); if(a==='down')mv=up.multiplyScalar(-step);
+  if(mv){camera.position.add(mv);controls.target.add(mv);}
+  if(a==='in'||a==='out'){off.multiplyScalar(a==='in'?0.85:1/0.85);camera.position.copy(controls.target).add(off);}
+  if(a==='rl'||a==='rr'){off.applyAxisAngle(new THREE.Vector3(0,1,0),a==='rl'?-0.2:0.2);camera.position.copy(controls.target).add(off);}
+  if(a==='home')home();
+  controls.update();
+}
+let hold=null;
+document.querySelectorAll('.pad button').forEach(b=>{
+  const a=b.dataset.a;
+  const start=e=>{e.preventDefault();act(a);clearInterval(hold);if(a!=='home')hold=setInterval(()=>act(a),120);};
+  const stop=()=>{clearInterval(hold);hold=null;};
+  b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+});
 const q=new URLSearchParams(location.search);if(q.has('open')){cur=+q.get('open');t.value=cur*1000;setOpen(cur);}
 (function loop(){requestAnimationFrame(loop);
   if(target!==null){const d=target-cur;if(Math.abs(d)<0.004){cur=target;target=null;}else cur+=Math.sign(d)*0.012;setOpen(cur);t.value=cur*1000;}
