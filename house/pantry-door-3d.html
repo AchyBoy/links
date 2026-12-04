@@ -105,7 +105,7 @@ for(const x of [-20,0,20]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.9,
 // One panel: planks behind, black frame in front (all painted black)
 function panel(withPullAt){
   const g=new THREE.Group();
-  const plankW=[4.47,5.5,5.5,4.47]; let x=0;
+  const plankW=[6.34375,7.25,6.34375]; let x=0;
   for(const w of plankW){box(w-0.08,PH,0.75,blackSoft,x+w/2,PH/2,0.375,g);x+=w;}
   const fz=0.75+0.375;
   box(3.5,PH,0.75,black,1.75,PH/2,fz,g); box(3.5,PH,0.75,black,PW-1.75,PH/2,fz,g);
