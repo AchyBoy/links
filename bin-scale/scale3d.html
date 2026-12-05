@@ -50,7 +50,7 @@ function frame() {
 }
 new GLTFLoader().load('scale3d.glb?v=3c90eb47', (g) => {
   sc.add(g.scene);
-  g.scene.traverse((o) => { if (ORDER.includes(o.name)) nodes[o.name] = o; });
+  g.scene.traverse((o) => { const n = o.name.replace(/_/g, ' '); if (ORDER.includes(n) && !nodes[n]) nodes[n] = o; });  // three turns spaces into _
   const pre = document.getElementById('pre'), pb = document.getElementById('parts');
   for (const v in VIEWS) { const b = document.createElement('button'); b.textContent = v; b.onclick = () => show(VIEWS[v]); pre.appendChild(b); }
   for (const n of ORDER) { if (!nodes[n]) continue; const b = document.createElement('button'); b.textContent = n; btns[n] = b;
