@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Chip bay lid: hooks</title>
+<style>
+body{margin:0;background:#2b2e33;color:#eee;font:15px -apple-system,sans-serif}
+#c{display:block;width:100vw;height:60vh;touch-action:none}
+.bar{padding:8px 10px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+button{font:inherit;border:1px solid #556;border-radius:16px;padding:7px 12px;background:#3a3e44;color:#ddd}
+button.on{background:#4b8cd7;border-color:#4b8cd7;color:#fff}
+input[type=range]{flex:1;min-width:180px}
+p{margin:6px 12px;color:#bbc;font-size:14px;line-height:1.4}
+b.red{color:#ff7a6e}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div class="bar"><button id="play">▶ Click it on</button><button id="cut" class="on">Cut in half</button><button id="all">Whole bay</button></div>
+<div class="bar">Lid height <input id="h" type="range" min="0" max="12" step="0.1" value="8"><span id="hv">8 mm</span></div>
+<p>The <b class="red">red hooks</b> on the lid's front and back edges ramp in going down, then their flat top snaps under the top of the groove in the bay wall. Pulling straight up, the flat top hits the groove and stops it. To take it off, pry at the finger notch so the edges bend in.</p>
+<img src="lid-hook-section.png?v=1" style="width:100%;display:block;background:#fff">
+<p>Old lid: the bumps were pointed both ways, so they slid back out as easily as in.</p>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const cv = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); r.localClippingEnabled = true;
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x3a3e44);
+const cam = new THREE.PerspectiveCamera(35, 1, 0.5, 3000);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.7));
+const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(200, 300, 250); sc.add(d);
+const d2 = new THREE.DirectionalLight(0xffffff, 0.6); d2.position.set(-250, 150, -200); sc.add(d2);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
+function size() { const w = innerWidth, h = innerHeight * 0.6; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+const CX = 73.9, CZ = 26.0;            // bay center (gl x, gl z)
+const plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), CX);
+let lid = [], cutOn = true;
+const hs = document.getElementById('h'), hv = document.getElementById('hv');
+function setH(v) { hs.value = v; hv.textContent = (+v).toFixed(1) + ' mm'; lid.forEach(o => o.position.y = +v); }
+hs.oninput = () => setH(hs.value);
+function setCut(on) { cutOn = on; document.getElementById('cut').classList.toggle('on', on);
+  sc.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = on ? [plane] : []; o.material.needsUpdate = true; } }); }
+document.getElementById('cut').onclick = () => setCut(!cutOn);
+function view(pos, tgt) { cam.position.set(...pos); ctl.target.set(...tgt); ctl.update(); }
+const whole = () => view([CX + 170, 120, CZ + 160], [CX, 22, CZ]);
+document.getElementById('all').onclick = whole;
+let anim = null;
+document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
+  (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
+new GLTFLoader().load('lid-hook.glb?v=2', g => {
+  sc.add(g.scene);
+  g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
+  setCut(true); setH(8); whole();
+});
+(function loop() { ctl.update(); r.render(sc, cam); requestAnimationFrame(loop); })();
+</script></body></html>
