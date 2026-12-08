@@ -15,8 +15,8 @@ b.red{color:#ff7a6e}
 <canvas id="c"></canvas>
 <div class="bar"><button id="play">▶ Click it on</button><button id="cut" class="on">Cut in half</button><button id="all">Whole bay</button></div>
 <div class="bar">Lid height <input id="h" type="range" min="0" max="12" step="0.1" value="8"><span id="hv">8 mm</span></div>
-<p>The <b class="red">red hooks</b> on the lid's front and back edges ramp in going down, then their flat top snaps under the top of the groove in the bay wall. Pulling straight up, the flat top hits the groove and stops it. To take it off, pry at the finger notch so the edges bend in.</p>
-<img src="lid-hook-section.png?v=1" style="width:100%;display:block;background:#fff">
+<p>The <b class="red">red hooks</b> on the lid's front and back edges ramp in going down, then their steep top snaps under the top of the groove in the bay wall. Bumps and bending won't lift it. To take it off, put a fingernail or small flat screwdriver in the finger notch on the left end and pry up firmly: the steep tops slide out and it pops off.</p>
+<img src="lid-hook-section.png?v=2" style="width:100%;display:block;background:#fff">
 <p>Old lid: the bumps were pointed both ways, so they slid back out as easily as in.</p>
 <script type="module">
 import * as THREE from 'three';
@@ -48,7 +48,7 @@ document.getElementById('all').onclick = whole;
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('lid-hook.glb?v=2', g => {
+new GLTFLoader().load('lid-hook.glb?v=3', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(true); setH(8); whole();
