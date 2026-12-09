@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Open Items">
+<meta name="x-open-version" content="1.0">
+<title>Open Items</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1c1a;--muted:#6b6862;--line:#e3e0d9;--accent:#2f6f4f;--accent-ink:#fff;--warn:#9a5b00;--chip:#efede8}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--card:#1f1f1c;--ink:#ecebe6;--muted:#a19e96;--line:#33322e;--accent:#5fb487;--accent-ink:#0f1a14;--warn:#e0a24a;--chip:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.status{color:var(--muted);font-size:14px;padding:16px 0}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:26px 0 8px}
+h3{font-size:16px;margin:18px 0 8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px}
+.item.answered{border-color:var(--accent)}
+.top{display:flex;gap:10px;align-items:flex-start}
+.n{flex:none;min-width:30px;height:30px;border-radius:15px;background:var(--accent);color:var(--accent-ink);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 6px}
+.text{flex:1;min-width:0;overflow-wrap:anywhere}
+.checked{color:var(--muted);font-size:13px;margin-top:4px}
+.who{display:inline-block;font-size:12px;font-weight:600;color:var(--warn);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}
+textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5}
+.saved{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);margin:22px 0 8px}
+#login{max-width:360px;margin:60px auto 0}
+#login label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:8px}
+.hide{display:none}
+.lock{float:right;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px}
+</style>
+</head>
+<body>
+<main>
+  <form id="login" autocomplete="on">
+    <h1>Open items</h1>
+    <p class="sub">Private. Use Face ID to fill the password.</p>
+    <label for="u">Name</label>
+    <input id="u" name="username" autocomplete="username" value="open-items" readonly>
+    <label for="p">Password</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" autofocus>
+    <div class="row"><button class="btn" type="submit">Open</button></div>
+    <div class="err" id="err"></div>
+  </form>
+
+  <section id="app" class="hide">
+    <button class="lock" id="lock" type="button">Lock</button>
+    <h1>Open items</h1>
+    <p class="sub">What's still open across your chats. Reply under any item and tap Save.</p>
+    <div id="status" class="status">Loading…</div>
+    <div id="today"></div>
+    <div id="older"></div>
+  </section>
+</main>
+<script>
+const API = "https://api.jobhubgo.com/api/yam/";
+let pass = null, items = {days:{}}, replies = {}, drafts = {};
+const $ = s => document.querySelector(s);
+const el = (t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+const keyItems = () => "openitems-" + pass;
+const keyReplies = () => "openitems-" + pass + "-r";
+
+async function getBlob(k){
+  const r = await fetch(API + encodeURIComponent(k), {cache:"no-store"});
+  if(!r.ok) throw new Error("load " + r.status);
+  return r.json();
+}
+
+$("#login").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const p = $("#p").value.trim().toLowerCase();
+  if(!p) return;
+  $("#err").textContent = "Checking…";
+  pass = p;
+  try{
+    const b = await getBlob(keyItems());
+    if(!b.data || !b.data.ok){ pass = null; $("#err").textContent = "Wrong password."; return; }
+    items = b.data;
+    $("#err").textContent = "";
+    $("#login").classList.add("hide"); $("#app").classList.remove("hide");
+    await loadReplies(); render();
+  }catch(x){ pass = null; $("#err").textContent = "Couldn't reach the server. Try again."; }
+});
+$("#lock").onclick = ()=>{ location.reload(); };
+
+async function refresh(){
+  if(!pass) return;
+  try{ const b = await getBlob(keyItems()); if(b.data && b.data.ok) items = b.data; await loadReplies(); }catch(e){}
+  if(!(document.activeElement && document.activeElement.tagName==="TEXTAREA")) render();
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) refresh(); });
+
+async function loadReplies(){
+  const b = await getBlob(keyReplies());
+  replies = (b.data && b.data.replies) || {};
+}
+
+async function saveReply(id, text){
+  // read, merge, write: keeps replies saved from another device
+  const cur = await getBlob(keyReplies());
+  const all = Object.assign({}, (cur.data && cur.data.replies) || {});
+  all[id] = {text, at: new Date().toISOString()};
+  const r = await fetch(API + encodeURIComponent(keyReplies()), {
+    method:"PUT", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({data:{replies:all}, updatedAt: Date.now()})
+  });
+  if(!r.ok) throw new Error("save " + r.status);
+  replies = all;
+}
+
+function fmtDay(d){ const t = new Date(d+"T12:00:00"); return isNaN(t)? d : t.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); }
+
+function renderItem(day, it){
+  const id = day + "-" + String(it.n).padStart(2,"0");
+  const r = replies[id];
+  const box = el("div","item" + (r && r.text ? " answered" : ""));
+  const top = el("div","top");
+  top.append(el("div","n", String(it.n)));
+  const tx = el("div","text");
+  if(it.waiting){ tx.append(el("span","who", it.waiting), document.createElement("br")); }
+  tx.append(document.createTextNode(String(it.text||"")));
+  if(it.checked) tx.append(el("div","checked","Checked: " + it.checked));
+  top.append(tx); box.append(top);
+  const ta = el("textarea"); ta.placeholder = "Your reply…";
+  ta.value = drafts[id] ?? (r && r.text) ?? "";
+  const note = el("span","saved", r && r.at ? "Saved " + new Date(r.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "");
+  const btn = el("button","btn","Save"); btn.type = "button";
+  async function save(){
+    btn.disabled = true; note.textContent = "Saving…";
+    try{ await saveReply(id, ta.value.trim()); delete drafts[id]; note.textContent = "Saved"; box.classList.toggle("answered", !!ta.value.trim()); }
+    catch(e){ note.textContent = "Didn't save, try again"; }
+    btn.disabled = false;
+  }
+  btn.onclick = save;
+  ta.oninput = ()=>{ drafts[id] = ta.value; note.textContent = "Not saved yet"; };
+  const chips = el("div","chips");
+  ["Done","Not yet","Drop it","Remind me tomorrow"].forEach(c=>{
+    const b = el("button","chip",c); b.type="button";
+    b.onclick = ()=>{ ta.value = ta.value.trim() ? ta.value.trim()+" "+c : c; drafts[id]=ta.value; save(); };
+    chips.append(b);
+  });
+  const row = el("div","row"); row.append(btn, note);
+  box.append(chips, ta, row);
+  return box;
+}
+
+function render(){
+  const today = $("#today"), older = $("#older");
+  today.replaceChildren(); older.replaceChildren();
+  const days = Object.keys(items.days||{}).filter(d=>(items.days[d]||[]).length).sort().reverse();
+  if(!days.length){ $("#status").textContent = "Nothing here yet. Your first list shows up after tonight's sweep."; return; }
+  $("#status").textContent = "";
+  days.forEach((d,i)=>{
+    const list = [...items.days[d]].sort((a,b)=>a.n-b.n);
+    let host = today;
+    if(i===0) today.append(el("h2",null,fmtDay(d)));
+    else { const det = el("details"); det.append(el("summary",null, fmtDay(d)+" ("+list.length+")")); older.append(det); host = det; }
+    let last = null;
+    list.forEach(it=>{
+      if(it.chat!==last){ host.append(el("h3",null,String(it.chat||"Other"))); last = it.chat; }
+      host.append(renderItem(d,it));
+    });
+  });
+}
+</script>
+</body>
+</html>
