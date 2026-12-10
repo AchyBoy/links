@@ -31,9 +31,11 @@ const d2 = new THREE.DirectionalLight(0xffffff, 0.6); d2.position.set(-300, 200,
 const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
 function size() { const w = innerWidth, h = innerHeight * 0.62; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
-const ORDER = ['Skirt','Open tray','Box tray','GFI boxes','Disconnect tray','Disconnects (3 standing)','4th disconnect (on top)','Frame (B)','4 disconnects flat','Spacer','Load cell','Bay lid','Base','Wheels','XIAO riser','XIAO chip','Antenna','HX711 board X','Wires X','Feather chip','Battery','HX711 board F','Wires F'];
+const ORDER = ['Skirt','Open tray','Box tray','GFI boxes','Disconnect tray','Disconnects (3 standing)','4th disconnect (on top)','Frame (B)','4 disconnects flat','GFI box tray v2','Frame (box tray v2)','4 disconnects (box tray v2)','Spacer','Load cell','Bay lid','Base','Wheels','XIAO riser','XIAO chip','Antenna','HX711 board X','Wires X','Feather chip','Battery','HX711 board F','Wires F'];
 const INSIDE_X = ['Base','Wheels','Load cell','XIAO riser','XIAO chip','Antenna','HX711 board X','Wires X'];
 const VIEWS = {
+  'Box tray v2 + frame, 4 flat': ['GFI box tray v2','Frame (box tray v2)','4 disconnects (box tray v2)'],
+  'Box tray v2 + frame (empty)': ['GFI box tray v2','Frame (box tray v2)'],
   'B: open tray + frame, 4 flat': ['Skirt','Open tray','Frame (B)','4 disconnects flat','Spacer','Load cell','Bay lid','Base','Wheels'],
   'B: frame on open tray (empty)': ['Open tray','Frame (B)'],
   'Whole scale (open tray)': ['Skirt','Open tray','Spacer','Load cell','Bay lid','Base','Wheels'],
@@ -59,7 +61,7 @@ function frame() {
   const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
   ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(0.55, 0.45, 0.75).multiplyScalar(s * (innerWidth < innerHeight ? 1.7 : 1.15))); ctl.update();
 }
-new GLTFLoader().load('v7full.glb?v=8f1addeb', (g) => {
+new GLTFLoader().load('v7full.glb?v=a01b086e', (g) => {
   sc.add(g.scene);
   g.scene.traverse((o) => { const n = o.name.replace(/_/g, ' '); if (ORDER.includes(n) && !nodes[n]) nodes[n] = o; });
   const pre = document.getElementById('pre'), pb = document.getElementById('parts');
