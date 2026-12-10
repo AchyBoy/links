@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Open Items">
-<meta name="x-open-version" content="1.0">
+<meta name="x-open-version" content="1.1">
 <title>Open Items</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1c1a;--muted:#6b6862;--line:#e3e0d9;--accent:#2f6f4f;--accent-ink:#fff;--warn:#9a5b00;--chip:#efede8}
@@ -48,7 +48,7 @@ details summary{cursor:pointer;color:var(--muted);margin:22px 0 8px}
     <h1>Open items</h1>
     <p class="sub">Private. Use Face ID to fill the password.</p>
     <label for="u">Name</label>
-    <input id="u" name="username" autocomplete="username" value="open-items" readonly>
+    <input id="u" name="username" autocomplete="username" value="open-items">
     <label for="p">Password</label>
     <input id="p" name="password" type="password" autocomplete="current-password" autofocus>
     <div class="row"><button class="btn" type="submit">Open</button></div>
@@ -89,7 +89,7 @@ $("#login").addEventListener("submit", async e=>{
     if(!b.data || !b.data.ok){ pass = null; $("#err").textContent = "Wrong password."; return; }
     items = b.data;
     $("#err").textContent = "";
-    $("#login").classList.add("hide"); $("#app").classList.remove("hide");
+    $("#app").classList.remove("hide"); try{ history.pushState({}, "", location.pathname + "#list"); }catch(_){} $("#login").remove();
     await loadReplies(); render();
   }catch(x){ pass = null; $("#err").textContent = "Couldn't reach the server. Try again."; }
 });
