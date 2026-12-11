@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Open tray (for the clip frame)</title>
+<style>
+body{margin:0;background:#2b2e33;color:#eee;font:15px -apple-system,sans-serif}
+#c{display:block;width:100vw;height:62vh;touch-action:none}
+.bar{padding:8px 10px;display:flex;flex-wrap:wrap;gap:7px}
+button{font:inherit;border:1px solid #556;border-radius:16px;padding:7px 12px;background:#3a3e44;color:#ddd}
+button.on{background:#4b8cd7;border-color:#4b8cd7;color:#fff}
+.pre button{background:#2f5130;border-color:#4a7}
+h3{margin:6px 12px 0;font-size:13px;color:#aab;font-weight:600;text-transform:uppercase}
+#msg{margin:4px 12px;color:#aab;font-size:13px}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<h3>Views</h3><div class="bar pre" id="pre"></div>
+<h3>Parts (tap to show / hide)</h3><div class="bar" id="parts"></div>
+<div id="msg">Loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const cv = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x3a3e44);
+const cam = new THREE.PerspectiveCamera(40, 1, 1, 5000);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(300, 500, 400); sc.add(d);
+const d2 = new THREE.DirectionalLight(0xffffff, 0.6); d2.position.set(-300, 200, -400); sc.add(d2);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
+function size() { const w = innerWidth, h = innerHeight * 0.62; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+const ORDER = ['Open tray','Clip frame (printed)'];
+const INSIDE_X = ['Base','Wheels','Load cell','XIAO riser','XIAO chip','Antenna','HX711 board X','Wires X'];
+const VIEWS = {
+  'Tray only': ['Open tray'],
+  'Tray + your printed frame': ['Open tray','Clip frame (printed)'],
+};
+const nodes = {}, btns = {};
+const LABEL = {'HX711 board X':'HX711 board (XIAO)','Wires X':'Wires (XIAO)','HX711 board F':'HX711 board (battery chip)','Wires F':'Wires (battery chip)','Feather chip':'Battery chip (Adafruit)'};
+function show(list) { for (const n of ORDER) { if (nodes[n]) nodes[n].visible = list.includes(n); btns[n]?.classList.toggle('on', list.includes(n)); } frame(); }
+function frame() {
+  const b = new THREE.Box3(); for (const n of ORDER) if (nodes[n]?.visible) b.expandByObject(nodes[n]);
+  if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
+  ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(0.55, 0.45, 0.75).multiplyScalar(s * (innerWidth < innerHeight ? 1.7 : 1.15))); ctl.update();
+}
+new GLTFLoader().load('opentray.glb?v=7287ab09', (g) => {
+  sc.add(g.scene);
+  g.scene.traverse((o) => { const n = o.name.replace(/_/g, ' '); if (ORDER.includes(n) && !nodes[n]) nodes[n] = o; });
+  const pre = document.getElementById('pre'), pb = document.getElementById('parts');
+  for (const v in VIEWS) { const b = document.createElement('button'); b.textContent = v; b.onclick = () => show(VIEWS[v]); pre.appendChild(b); }
+  for (const n of ORDER) { if (!nodes[n]) continue; const b = document.createElement('button'); b.textContent = LABEL[n] || n; btns[n] = b;
+    b.onclick = () => { nodes[n].visible = !nodes[n].visible; b.classList.toggle('on', nodes[n].visible); }; pb.appendChild(b); }
+  show(VIEWS['Tray only']);
+  document.getElementById('msg').textContent = 'Drag to spin, pinch to zoom.';
+}, undefined, (e) => { document.getElementById('msg').textContent = 'Could not load the model: ' + e; });
+(function loop() { requestAnimationFrame(loop); ctl.update(); r.render(sc, cam); })();
+</script></body></html>
