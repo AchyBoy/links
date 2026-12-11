@@ -46,7 +46,7 @@ function frame() {
   const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
   ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(0.55, 0.45, 0.75).multiplyScalar(s * (innerWidth < innerHeight ? 1.7 : 1.15))); ctl.update();
 }
-new GLTFLoader().load('lid.glb?v=bcee34be', (g) => {
+new GLTFLoader().load('lid.glb?v=22dc8631', (g) => {
   sc.add(g.scene);
   g.scene.traverse((o) => { const n = o.name.replace(/_/g, ' '); if (ORDER.includes(n) && !nodes[n]) nodes[n] = o; });
   const pre = document.getElementById('pre'), pb = document.getElementById('parts');
