@@ -1,0 +1,286 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Ch7 build plan</title><style>body{font-family:-apple-system;background:#1b1426;color:#eee;padding:12px}pre{white-space:pre-wrap;font-size:12px;background:#000;padding:10px;border-radius:8px}</style><h1>Moonberry Ch7 build plan + staged code (part 1)</h1><h2>PLAN.md</h2><pre># Chapter 7 build plan (staged 12-13, for the build chat to drop in AFTER Ch6 ships)
+Script: script/ch7-final.md (LOCKED). Art prompts: script/ch7-art.md. Nothing here has been compiled.
+These files were written WITHOUT touching the Unity project. The build chat copies them into Assets/Scripts, fixes compile errors and tests them.
+
+## Before starting
+1. Ch6 shipped (all of P1-P4), and Andrew says go.
+2. Re-grep #029a: did the Ch6 Hollow key get a beam of its own? If yes, reword #029 (&quot;...They&#x27;ve never done that without the tower.&quot;).
+3. Find the real key counter (no KeyCount/KeysHeld helper exists at 12-13). #027 shows 5 keys (kit_saved) or 6 (key_secured).
+4. Hill API used: Hill.At, Hill.SmallStone, Hill.BooStone, Hill.SpiritGo[3], Hill.Enter/Leave/Bring, Hill.Refresh.
+
+## Steps (after C6Done = 90)
+| const | value | meaning |
+|---|---|---|
+| C7Tuesday | 91 | chapter started, heading to the hill (#001-#011) |
+| C7Read | 92 | names read, home for the night (#012-#026) |
+| C7Workshop | 93 | trapdoor open, in the workshop (#027-#054) |
+| C7Map | 94 | Thomas&#x27;s map found (#055-#062) |
+| C7Barred | 95 | barred door, bedtime (#063-#069b) |
+| C7Between | 100 | the world between moments (#070-#107b) |
+| C7Home | 105 | reunion played (#108-#144) |
+| C7Down | 106 | next evening, town + BOO IS BACK (#145-#166) |
+| C7Vault | 108 | Memory Guardian (#168-#185) |
+| C7Lesson | 110 | Elias choice (#186-#226) |
+| C7Done | 120 | complete (#241) |
+Gaps left on purpose so a part can add a mid-step later (same as Ch6).
+
+## Parts (capped like Ch6, Ch7Cap = last step the update plays)
+- P1 (Chapter7.cs, staged): Act I Tuesday on the hill + keys/trapdoor (#001-#037). Cap = C7Workshop.
+- P2 (Chapter7Workshop.cs, not yet): bench hall, 5 lesson rooms + Moth Line room (#038-#054), Thomas&#x27;s map case (#055-#062, Treasure.Unlock, Kit&#x27;s KIT letter #058a-d), barred door + bedtime (#063-#069b). Cap = C7Barred.
+- P3 (Chapter7Between.cs, not yet): Boo between moments (#070-#107b), gold threads from memory echoes (reuse REAL Ch5/Ch6 clips), silver fog name dimming BEA to B__, scripted #095a, spider crack #101-#104, S3. Then the reunion #108-#144. Cap = C7Home.
+  THE SWITCH: from #070 the player IS Boo. Protect the surprise: no toast, objective or loading text may say Boo before #070.
+- P4 (Chapter7End.cs, not yet): Act IV town + BOO IS BACK (#146a-p; Crumb only if supper_filled; kettle after #148; new BOO! helper move), chalkboard + Kit&#x27;s Dad question (#159a), bar shadow #166, Memory Guardian #168-#185 (forget-a-power), Elias choice both paths (#186-#226), home #227-#241 (shared cushion, &quot;Goodnight, Bea.&quot; #238 ONLY, hold #239a, clock TICK #240, end card). Cap = C7Done.
+
+## Wiring needed in Chapter2.cs (4 lines, same spots as Ch6)
+- line ~62 objective: `default: return Ch7Objective() ?? Ch6Objective() ?? ...`
+- line ~85 boot: add `Ch7Boot();` after `Ch6Boot();`
+- line ~153 load: add `Ch7Load();` after `Ch6Load();`
+- line ~351 tick: add `if (Ch7Tick()) return;` after the Ch6 one
+Also: the chapter-select / Progress / Hints / autoplay lists, wherever Ch6 was added (grep &quot;C6Done&quot; and &quot;ch6_done&quot; and copy each one).
+
+## Save flags (new)
+c7_tuesday, c7_read, c7_workshop, c7_map, c7_kit_letter, c7_mothline, boo_home (boo_lost STAYS set), c7_guardian,
+lesson_heard OR elias_offer_taken, power_moonsong OR power_stillminute, kit_wary (offer path if not already),
+c7_s1_nook, c7_s2_marks, c7_s3_drawing, c7_tick, ch7_done.
+
+## Voice line ids
+m_c7_ (Mittens), h_c7_ (hero), k_c7_ (Kit), o_c7_ (Boo), g_c7_ (Grandma recording), e_c7_ (Elias), gu_c7_ (Guardian),
+c_c7_ (Crumb), b_c7_ (Bellweather), t_c7_ (Tatter), p_c7_ (Pip), y_c7_ (Mayor). Suffix = beat number, e.g. k_c7_008.
+Echo lines in Act III REUSE the old clip ids (#084, #088, #090, #090a, #091, #101, #106, #107): look them up, don&#x27;t re-record.
+
+## Art names (Resources/Art)
+card-ch7, portrait-memory-guardian, item-icon-mothline, item-icon-lessonjar, item-icon-moonsong, item-icon-stillminute, prop-kit-letter, portrait-pip.
+Until the pictures exist, the game falls back to 3D snapshots like every chapter.
+
+## Test plan (every part)
+1. All four Ch5 x Ch6 saves: kit_saved+released, kit_saved+absorbed, key_secured+released, key_secured+absorbed. Check: key count, sling off line (#009b key_secured only), horn on string vs pocket, rabbit place, kit_wary lines, the hidden lantern (Shadow Step vs Morning Call).
+2. names_returned vs names_kept on the hill (#012, #015).
+3. white_flower on/off (#022).
+4. Both Elias choices to the end; #208a (no songbook); #216a neither reward locks a map puzzle.
+5. #104b replay: no flag reset, no double reward, no second reunion.
+6. Quit and reload at every step: objective line right, nobody stuck, Boo not shown before #070.
+7. Game QA profile (floating props, lights, popups, voice timing).
+</pre><h2>Chapter7.cs</h2><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 ships,
+// then fix compile errors. Every &quot;TODO(build)&quot; is a spot where the real API was not checked from this side.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// CHAPTER 7, &quot;Grandma&#x27;s Last Lesson&quot; (script/ch7-final.md, LOCKED 12-13). Part 1 = Act I, Tuesday on the hill
+    /// (#001-#026), and the keys finding the trapdoor (#027-#037). See script/ch7-build/PLAN.md for the steps and parts.
+    /// RULE: nothing in this file may hint that Boo is coming back. #017 is just what you do on Tuesdays.
+    /// &lt;/summary&gt;
+    public partial class Story
+    {
+        public const int C7Tuesday = 91, C7Read = 92, C7Workshop = 93, C7Map = 94, C7Barred = 95, C7Between = 100,
+                         C7Home = 105, C7Down = 106, C7Vault = 108, C7Lesson = 110, C7Done = 120;
+        /// &lt;summary&gt;How far this update plays. Part 1 stops on the spiral stair (#037).&lt;/summary&gt;
+        public static int Ch7Cap = C7Workshop;
+        static bool Capped7(int step) =&gt; Ch7Cap &lt;= step;
+        public static bool Ch7Ready =&gt; App.Save != null &amp;&amp; App.Save.step == C6Done &amp;&amp; App.Save.Has(&quot;ch6_done&quot;);
+        public static bool InCh7 =&gt; App.Save != null &amp;&amp; App.Save.step &gt;= C7Tuesday &amp;&amp; App.Save.step &lt; C7Done;
+        static bool Absorbed7 =&gt; App.Save != null &amp;&amp; App.Save.Has(&quot;shadows_absorbed&quot;);
+        static bool KeySecured7 =&gt; App.Save != null &amp;&amp; App.Save.Has(&quot;key_secured&quot;);
+        static Line M7(string t, string n) =&gt; new Line(&quot;Mittens&quot;, t, &quot;m_c7_&quot; + n);
+        static Line H7(string t, string n) =&gt; new Line(Name, t, &quot;h_c7_&quot; + n);
+        static Line K7(string t, string n) =&gt; new Line(&quot;Kit&quot;, t, &quot;k_c7_&quot; + n);
+
+        // ---------------- objective ----------------
+
+        public static string Ch7Objective()
+        {
+            var s = App.Save; var pp = Player.I ? Player.I.transform.position : World.Start;
+            bool away = Cave.InCave(pp) || WorldMap.InMap(pp) || Halls.InHalls(pp) || Works.InWorks(pp) || Undertown.InUnder(pp) || Tower.In(pp) || Attic.In(pp) || Forest.In(pp);
+            if (Ch7Ready &amp;&amp; !away &amp;&amp; !Hill.InHill(pp)) return World.InManor(pp) ? &quot;Chapter 7 is here! It&#x27;s Tuesday (the book on the table)&quot; : &quot;Chapter 7 is here! It&#x27;s Tuesday (go home)&quot;;
+            if (s.step &lt; C7Tuesday || s.step &gt;= C7Done) return null;
+            switch (s.step)
+            {
+                case C7Tuesday: return Hill.InHill(pp) ? &quot;Relight the lanterns up the hill&quot; : &quot;Take the Tuesday book up Forget-Me-Not Hill (past the graveyard)&quot;;
+                case C7Read: return World.InManor(pp) ? &quot;Empty your bag on Grandma&#x27;s table&quot; : &quot;Head home. It&#x27;s getting late&quot;;
+                case C7Workshop: return Capped7(C7Workshop) ? &quot;Chapter 7 continues in the next update! (Next: Grandma&#x27;s workshop)&quot; : &quot;Explore Grandma&#x27;s workshop&quot;;
+                default: return null;
+            }
+        }
+
+        // ---------------- boot / load / tick ----------------
+
+        GameObject tuesBook7; bool hillDone7;
+        static Vector3 TuesdayBookAt =&gt; World.ManorIn + new Vector3(0.4f, 0.98f, 1.1f); // TODO(build): Grandma&#x27;s table top
+        static Vector3 KitGate7 =&gt; World.ManorDoorOut + new Vector3(1.2f, 0, -2.0f);  // TODO(build): the yard gate
+        static Vector3 TrapAt7 =&gt; World.ChairSpot;                                     // under Grandma&#x27;s chair
+
+        public static void Ch7Boot()
+        {
+            if (!I) return;
+            foreach (var (id, text) in new[] { (&quot;tuesday&quot;, &quot;On Tuesdays you read the names on the hill, so nobody is forgotten.&quot;) })
+                if (!Guide.All.Exists(t =&gt; t.id == id)) Guide.All.Add((id, text));
+            // #001: the prompt on the Tuesday book starts the chapter
+            Spot.Add(&quot;IT&#x27;S TUESDAY&quot;, TuesdayBookAt, 1.4f, () =&gt; I.StartCoroutine(I.Ch7Opening()),
+                () =&gt; Ch7Ready &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+            // #015: read the names (on the hill top, by the gravestones)
+            Spot.Add(&quot;Read the names&quot;, Hill.At + new Vector3(0, 0, 3.4f), 2.2f, () =&gt; I.StartCoroutine(I.ReadNames7()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C7Tuesday &amp;&amp; I.hillLit7 &amp;&amp; !Cutscene &amp;&amp; Hill.InHill(Player.I.transform.position));
+            // #027: empty the bag on Grandma&#x27;s table
+            Spot.Add(&quot;Empty your bag on the table&quot;, TuesdayBookAt, 1.4f, () =&gt; I.StartCoroutine(I.KeysHum7()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C7Read &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+        }
+
+        void Ch7Load()
+        {
+            var s = App.Save;
+            LanternsReset7();
+            if (InCh7 &amp;&amp; s.step &gt;= C7Tuesday &amp;&amp; s.step &lt; C7Between)
+            {   // Kit walks with you through Act I and II
+                kit.gameObject.SetActive(true); kit.enabled = true; kit.Follow = true; kit.FollowDist = 2.4f; kit.Target = null;
+                Sling(kit, false); // #009b: the sling is off on every path now
+                if (mitOnSill &amp;&amp; s.step &gt;= C7Tuesday) { SillMittens(false); mittens.Follow = true; Put(mittens, Player.I.transform.position + new Vector3(-1.1f, 0, 0.4f), 0); }
+            }
+            if (s.step &gt;= C7Workshop) TrapdoorOpen7(true);
+            if (Ch7Ready &amp;&amp; Time.frameCount &gt; 10) UI.I.Toast(&quot;Chapter 7 is here! It&#x27;s Tuesday.&quot;, 4f);
+        }
+
+        bool Ch7Tick()
+        {
+            var s = App.Save; var pos = Player.I.transform.position;
+            if (s.step &lt; C7Tuesday || s.step &gt;= C7Done) return false;
+            if (s.step == C7Tuesday &amp;&amp; Hill.InHill(pos)) { LanternsTick7(pos); if (!hillLit7 &amp;&amp; LanternsLeft7() == 0) { hillLit7 = true; StartCoroutine(HillTop7()); return true; } }
+            return false;
+        }
+
+        // ---------------- #001-#010: Tuesday ----------------
+
+        IEnumerator Ch7Opening()
+        {
+            if (Cutscene) yield break;
+            SceneIn(); var s = App.Save; var p = Player.I; p.Hp = p.MaxHp; Carry.Drop(true);
+            yield return UI.I.Fade(1, 0.5f); Debug.Log(&quot;[ch7] begin&quot;);
+            DayNight.SkipTo(0.72f); UI.I.SceneChange(); // TODO(build): the evening phase value used elsewhere
+            var cardCo = StartCoroutine(Card(&quot;Chapter 7&quot;, &quot;Grandma&#x27;s Last Lesson&quot;, 3.2f, &quot;card-ch7&quot;)); yield return new WaitForSecondsRealtime(0.5f); Mark(&quot;c7_card&quot;); yield return cardCo;
+            // #002: the kitchen, gold evening light, Mittens on her cushion on the sill
+            SillMittens(true);
+            // rabbit: absorbed = grey rabbit asleep under the table; released = brown rabbit outside the window. TODO(build): Ch6Props.Rabbit placements + sleep pose
+            p.Teleport(TuesdayBookAt + new Vector3(0, -0.98f, -1.0f), 0);
+            yield return Cut(SillAt + new Vector3(-1.6f, 0.7f, -1.5f), SillAt + Vector3.up * 0.25f); yield return UI.I.Fade(0, 0.8f); Mark(&quot;c7_kitchen&quot;);
+            yield return Talk(H7(&quot;It&#x27;s Tuesday.&quot;, &quot;003&quot;), M7(&quot;So it is. Take a coat. The hill gets cold after dark.&quot;, &quot;004&quot;),
+                H7(&quot;I don&#x27;t get cold. I&#x27;m a vampire.&quot;, &quot;005&quot;), M7(&quot;Then take it for me. I&#x27;ll feel better.&quot;, &quot;006&quot;));
+            // #007: the hero takes the book; Kit waits at the gate with a paper bag
+            s.Set(&quot;c7_tuesday&quot;); Step = C7Tuesday; App.Persist();
+            kit.gameObject.SetActive(true); Sling(kit, false); Put(kit, KitGate7, 180);
+            yield return Cut(KitGate7 + new Vector3(1.8f, 1.4f, -2.2f), KitGate7 + Vector3.up * 1.0f); Mark(&quot;c7_gate&quot;);
+            yield return Talk(K7(&quot;Hey. Mrs. Bellweather&#x27;s day-olds. She says ghosts can&#x27;t eat them, so we have to.&quot;, &quot;008&quot;),
+                H7(&quot;That&#x27;s very kind of the ghosts.&quot;, &quot;009&quot;));
+            // #009a: the horn, on a string (released) or deep in his coat pocket (absorbed). TODO(build): KitFig horn prop toggle
+            if (KeySecured7) yield return Talk(K7(&quot;Sling&#x27;s off, by the way. Mrs. Bellweather says if I fall off one more thing she&#x27;s putting me in a jar.&quot;, &quot;009b&quot;), M7(&quot;I&#x27;d like to see that.&quot;, &quot;009c&quot;));
+            kit.Follow = true; kit.FollowDist = 2.4f; SillMittens(false); mittens.Follow = true;
+            SceneOut();
+            UI.I.Toast(&quot;Take the road past the graveyard to Forget-Me-Not Hill.&quot;, 3.5f);
+        }
+
+        // ---------------- #011: the blown-out lanterns ----------------
+        // Short and easy. 5 lanterns; one hidden (absorbed: behind a hedge only Shadow Step gets round; released: Morning Call shows a faded bat mark).
+        // TODO(build): reuse Ch5&#x27;s hill lantern objects if they exist; else Ch6Props-style lanterns. Hazards: a few moths, a thorn or two, one echo to follow.
+
+        bool hillLit7; readonly bool[] lit7 = new bool[5];
+        static readonly Vector3[] Lantern7 = { new Vector3(-2.5f, 0, -8f), new Vector3(2.4f, 0, -5f), new Vector3(-3.2f, 0, -1.5f), new Vector3(3.6f, 0, 1.5f), new Vector3(-6.5f, 0, 2.5f) }; // last = the hidden one
+        void LanternsReset7() { hillLit7 = App.Save != null &amp;&amp; App.Save.Has(&quot;c7_read&quot;); for (int i = 0; i &lt; lit7.Length; i++) lit7[i] = hillLit7; }
+        int LanternsLeft7() { int n = 0; foreach (var b in lit7) if (!b) n++; return n; }
+        void LanternsTick7(Vector3 pos)
+        {
+            for (int i = 0; i &lt; lit7.Length; i++)
+            {
+                if (lit7[i]) continue; var at = Hill.At + Lantern7[i];
+                if ((pos - at).sqrMagnitude &lt; 1.4f * 1.4f &amp;&amp; Input.GetButtonDown(&quot;Fire1&quot;)) // TODO(build): use the real Interact/Spot press, not Fire1
+                { lit7[i] = true; Sfx.Play(&quot;pop&quot;, 0.35f, 1.2f); UI.I.Toast(LanternsLeft7() == 0 ? &quot;All the lanterns are lit.&quot; : &quot;Lantern lit. &quot; + LanternsLeft7() + &quot; to go.&quot;, 2f); }
+            }
+        }
+
+        // ---------------- #012-#014: the top ----------------
+
+        IEnumerator HillTop7()
+        {
+            SceneIn(); var s = App.Save; Mark(&quot;c7_hilltop&quot;);
+            yield return Cut(Hill.At + new Vector3(3f, 2.2f, -4f), Hill.At + Vector3.up * 0.8f);
+            // #012: names_returned = Jasper, Nell and Otto sit in a row on a gravestone; names_kept = three dim lights drift close
+            Hill.Refresh(); // TODO(build): spirits sit in a row (names_returned) or hover close, dim (names_kept)
+            if (s.Has(&quot;kit_wary&quot;)) yield return Talk(K7(&quot;Hey. Your shadow&#x27;s doing the thing again.&quot;, &quot;013&quot;), H7(&quot;Sorry.&quot;, &quot;013a&quot;), K7(&quot;Just... don&#x27;t let it eat the snacks.&quot;, &quot;013b&quot;));
+            SceneOut(); UI.I.Toast(&quot;Sit down and read the names.&quot;, 3f);
+        }
+
+        // ---------------- #014-#026: read the names ----------------
+
+        IEnumerator ReadNames7()
+        {
+            if (Cutscene) yield break; SceneIn(); var s = App.Save; var p = Player.I;
+            // #014: hero sits on the grass, Kit beside them with the bag, Mittens a little apart
+            var sitAt = Hill.At + new Vector3(0, 0, 3.4f); p.Teleport(sitAt, 0);
+            Put(kit, sitAt + new Vector3(0.9f, 0, 0.1f), 0); Put(mittens, sitAt + new Vector3(-1.8f, 0, 0.3f), 20);
+            yield return Cut(sitAt + new Vector3(0.4f, 1.6f, -2.6f), sitAt + Vector3.up * 0.6f); Mark(&quot;c7_sit&quot;);
+            // #015: tap to turn, 6 or 7 pages. Each page a name in the hero&#x27;s voice; a ghost brightens.
+            // TODO(build): the real Tuesday book page list (Ch5 Attic/Sunrise). names_returned: Jasper fiddle note, Nell splash, Otto bread smell.
+            string[] pages = { &quot;Jasper&quot;, &quot;Nell&quot;, &quot;Otto&quot;, &quot;TODO page 4&quot;, &quot;TODO page 5&quot;, &quot;TODO page 6&quot; };
+            for (int i = 0; i &lt; pages.Length; i++)
+            {
+                UI.I.Toast(&quot;Tap to turn the page.&quot;, 1.6f); // TODO(build): wait for the tap
+                yield return Talk(H7(pages[i] + &quot;.&quot;, &quot;015_&quot; + (i + 1)));
+                Sfx.Play(&quot;pop&quot;, 0.2f, 1.4f + i * 0.05f);
+            }
+            // #016-#017: the last page with writing on it
+            yield return Talk(H7(&quot;Beatrice Hollis. Bea. Six. Likes bells. Laughs at everything.&quot;, &quot;017&quot;));
+            // #018: a pause. Nobody says anything. Keep it short, not a sad scene.
+            yield return new WaitForSeconds(1.6f); Mark(&quot;c7_close_book&quot;);
+            yield return Talk(K7(&quot;She&#x27;d have eaten all of these. And then said she didn&#x27;t.&quot;, &quot;019&quot;), H7(&quot;She can&#x27;t eat.&quot;, &quot;020&quot;), K7(&quot;She&#x27;d have found a way.&quot;, &quot;021&quot;));
+            // #022: the small stone, a fresh white flower, stem still wet (white_flower: the hero&#x27;s dried Ch3 flower beside it)
+            yield return Cut(Hill.SmallStone + new Vector3(0.9f, 0.9f, -1.4f), Hill.SmallStone + Vector3.up * 0.3f); Mark(&quot;c7_flower&quot;); // TODO(build): fresh flower prop
+            yield return Talk(K7(&quot;Somebody was just here.&quot;, &quot;023&quot;), M7(&quot;Mm. He comes every night, you know.&quot;, &quot;024&quot;));
+            // #025: far down the hill, a silver light moving away between the stones. Then nothing.
+            yield return Cut(Hill.At + new Vector3(0, 3f, 6f), Hill.At + new Vector3(0, 0.5f, -14f)); Mark(&quot;c7_silver&quot;); // TODO(build): silver light walker
+            yield return new WaitForSeconds(1.8f);
+            yield return Talk(M7(&quot;Come along. It&#x27;s getting late. Kit, save me one of those.&quot;, &quot;026&quot;));
+            s.Set(&quot;c7_read&quot;); Step = C7Read; App.Persist();
+            SceneOut();
+        }
+
+        // ---------------- #027-#037: the keys find the trapdoor ----------------
+
+        IEnumerator KeysHum7()
+        {
+            if (Cutscene) yield break; SceneIn(); var s = App.Save;
+            DayNight.SkipTo(0.95f); // night. TODO(build): phase value
+            // #027: book, day-olds and the keys on the table. kit_saved = 5, key_secured = 6. TODO(build): the real key count + key props
+            Put(kit, World.ChairSpot + new Vector3(1.4f, 0, 0.6f), 270); // TODO(build): Kit&#x27;s own chair
+            yield return Cut(TuesdayBookAt + new Vector3(1.3f, 0.9f, -1.3f), TuesdayBookAt); Mark(&quot;c7_keys&quot;);
+            // #028: the keys hum, one low note; a thin light runs off the table to Grandma&#x27;s chair and soaks between the boards
+            Sfx.Play(&quot;hum&quot;, 0.4f, 0.6f); // TODO(build): sfx key name; beam like the tower beams (Ch1-5)
+            yield return new WaitForSeconds(1.4f);
+            yield return Talk(K7(&quot;...They&#x27;ve never done that without the tower.&quot;, &quot;029&quot;)); // see PLAN.md step 2 (#029a re-grep)
+            yield return Talk(H7(&quot;Something&#x27;s under the chair.&quot;, &quot;030&quot;));
+            // #031: the chair moves; under the rug a trapdoor with a little bat carved in it, wing pointing down. No keyhole, no handle.
+            TrapdoorOpen7(false); yield return Cut(TrapAt7 + new Vector3(0.8f, 1.5f, -1.2f), TrapAt7); Mark(&quot;c7_trapdoor&quot;);
+            yield return Talk(M7(&quot;Oh. There it is. I wondered when the keys would find it.&quot;, &quot;032&quot;), K7(&quot;You KNEW about this?&quot;, &quot;033&quot;),
+                M7(&quot;Grandma&#x27;s workshop. I promised I wouldn&#x27;t show you until the keys found it.&quot;, &quot;034&quot;),
+                K7(&quot;How many more secret rooms are there?&quot;, &quot;035&quot;), M7(&quot;Under this house? I&#x27;ve lost count.&quot;, &quot;036&quot;));
+            SceneOut();
+            UI.I.Toast(&quot;Grandma&#x27;s lesson: knock on the stone bat (Attack next to it).&quot;, 3.5f);
+            // #037 happens on the knock: see StoneKnock7. TODO(build): hook the Ch1 Stone Knock attack-next-to-it check onto TrapAt7.
+        }
+
+        /// &lt;summary&gt;#037: knocked. The trapdoor swings down, a spiral stair, moth lamps wake one by one (moth_charm: real moths come too).&lt;/summary&gt;
+        IEnumerator StoneKnock7()
+        {
+            SceneIn(); var s = App.Save; TrapdoorOpen7(true); Sfx.Play(&quot;thud&quot;, 0.5f, 0.9f); Mark(&quot;c7_stair&quot;);
+            yield return new WaitForSeconds(1.2f);
+            s.Set(&quot;c7_workshop&quot;); Step = C7Workshop; App.Persist();
+            SceneOut();
+            if (Capped7(C7Workshop)) UI.I.Toast(&quot;Chapter 7 continues in the next update! (Next: Grandma&#x27;s workshop)&quot;, 4f);
+        }
+
+        GameObject trap7;
+        void TrapdoorOpen7(bool open)
+        {   // TODO(build): Ch7Props.Trapdoor(World.Root, TrapAt7, open) and move World.ChairGo aside when found
+            if (trap7) Destroy(trap7); trap7 = null;
+        }
+    }
+}
+</pre>
