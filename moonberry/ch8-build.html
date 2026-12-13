@@ -1,0 +1,977 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Moonberry Ch8 build staging</title><style>body{font:15px -apple-system,sans-serif;max-width:900px;margin:auto;padding:12px;background:#1d1630;color:#eee}pre{white-space:pre-wrap;background:#2c2445;padding:10px;border-radius:8px;font-size:12px}</style><h1>Moonberry Chapter 8: build staging (not compiled, not in the game)</h1>
+<details open><summary><b>PLAN.md</b> (64 lines)</summary><pre># Chapter 8 build plan (staged 12-13, for the build chat to drop in AFTER Ch6 and Ch7 ship)
+Script: script/ch8-final.md (LOCKED). Art: script/ch8-art/*.png (all 7 in). Nothing here has been compiled.
+Written WITHOUT touching the Unity project. The build chat copies these into Assets/Scripts, fixes compile errors and tests them.
+
+## Before starting
+1. Ch6 and Ch7 shipped, and Andrew says go.
+2. Ch7End: after the clock TICK (#240) and the end card, if Ch8 is installed, start I.Ch8Opening() (Ch8 #001 is &quot;straight after Ch7&#x27;s last moment&quot;).
+3. Real APIs to find (all marked TODO(build)): key system (6 or 7 in the seal), Grandma page counter, jar lamp flag, Ch1 queen flags, choice UI with a header and a line under each button, SetInt/SetStr/Clear on the save, Town spots (bakery door/oven/roof, Wren, Tatter, Ratwick, Pip, Mayor), Undertown grate bell, Hill road, Workshop.BehindGuardian, Tower.RuinsCentre.
+4. Clock tech: every clock shows 11:59 plus a FRACTION of the last minute (ClockFraction8). Midnight is scripted, never a real timer.
+
+## Steps (after C7Done = 120)
+| const | value | meaning |
+|---|---|---|
+| C8Tick | 121 | the tick, morning crowd (#001-#014) |
+| C8Day | 122 | Grandma&#x27;s page read, find the seal (#015-#030) |
+| C8Seal | 123 | seal found; the last day, asking (#031-#055a) |
+| C8Dusk | 130 | Elias at the seal (#056-#075) |
+| C8Elias | 132 | Elias fight (#076) |
+| C8Midnight | 135 | midnight; the four knots (#086-#101) |
+| C8Gloomble | 138 | Gloomble fight (#102-#105c) |
+| C8Choice | 140 | the pool and the choice (#106-#114). LAST SAVE before the sacrifice |
+| C8Ending | 145 | sacrifice done (#126 or #123E), ending flag set. Saved once, there |
+| C8After | 146 | that evening (#140-#146a) |
+| C8Tuesday | 148 | the hill, Kit&#x27;s letter (#147-#162) |
+| C8LastNight | 149 | the cushion (#163-#168a) |
+| C8Done | 150 | last scene played, season1_done |
+
+## Parts (Ch8Cap = last step the update plays; the whole chapter should ship as ONE update so the ending is never cut off)
+- P1 Chapter8.cs: tick, page, seal, the lantern table (Lanterns8, 8 of 11), the six discoveries (Eighth8, NO meter), all asks with Boo&#x27;s jokes, Kit/Mittens/Boo little moments, the nightfall confirm.
+- P2 Chapter8Dusk.cs: Elias&#x27;s offer (only button NO, no timer), the Elias fight notes, key + jar back, June, midnight strikes (#087 ruin face reaches twelve by magic, BONG from under the ruins).
+- P3 Chapter8Midnight.cs: Gloomble rises, the town freezes, THE LANTERNS ARRIVE (the big payoff, one beat per yes), four knots in any order, Gloomble fight notes (never hit its face), Boo&#x27;s shield (glow comes ALL the way back), the pool demo (#109a-#109h), the choice (Eternal confirm).
+- P4 Chapter8End.cs: Boo&#x27;s last light (two sequences, outline ONCE), the four endings, AFTER, Tuesday + Kit&#x27;s letter, the cushion, the LAST SCENE, free play per ending, secrets S1-S3.
+
+## Wiring in Chapter2.cs (same 4 spots as Ch6/Ch7)
+objective `Ch8Objective() ?? Ch7Objective() ?? ...`, boot `Ch8Boot();`, load `Ch8Load();`, tick `if (Ch8Tick()) return;`. Plus chapter select / Progress / Hints / autoplay lists (grep C7Done, ch7_done).
+
+## Save flags (new)
+See script SAVE FLAGS. Lantern flags are c8_ask_&lt;id&gt; for bellweather, tatter, pip, mayor, guardian, ratwick, wren, undertown, hill, queen, forest.
+Extra in code: c8_hook_lantern, c8_undertown_sorry, c8_wren_sorry, c8_discount, c8_hunter, c8_good_speech, kit_gone + mittens_gone (Eternal only).
+
+## Voice line ids
+m_c8_ Mittens, h_c8_ hero, k_c8_ Kit, o_c8_ Boo, e_c8_ Elias, gl_c8_ Gloomble, b_c8_ Bellweather, y_c8_ Mayor, t_c8_ Tatter, r_c8_ Ratwick,
+p_c8_ Pip, w_c8_ Wren, c_c8_ Crumb, v_c8_ the secret voice (NO name plate). Suffix = beat number. #100a REUSES b_c4_142.
+Record with care: o_c8_118, o_c8_120, m_c8_117 (and the E versions), k_c8_157, the cushion lines. Gloomble = a small child&#x27;s voice made huge and soft.
+
+## Art (Resources/Art)
+card-ch8, portrait-gloomble, portrait-gloomble-small, item-icon-hooklantern, item-icon-goldmoonberry, prop-kit-letter-open, card-season-end.
+Note: the card-ch8 picture shows 6 keyholes, the script says 7. It&#x27;s a title card, so it can stay, or GPT can redo it.
+
+## BUILD PRIORITIES (GPT round 3, in order)
+1 last day fun, not a funeral in advance. 2 the lanterns arriving = the season&#x27;s big payoff. 3 Gloomble sympathetic even in the fight.
+4 test every ending and prerequisite, 0 lanterns, both key paths. 5 natural dialogue by performance (pauses, faces, timing), no filler words.
+6 Boo&#x27;s three lines exact. 7 Kit&#x27;s letter exact. 8 the cushion scene. 9 Grandma missing, Thomas not coming home, Boo never back.
+10 the sunrise hill is the last story scene in EVERY ending; no music reprise after the giggle.
+
+## Test plan
+1. Saves: kit_saved vs key_secured x shadows_absorbed vs released x lesson_heard vs elias_offer_taken (8 saves). Key count, Elias&#x27;s wrist key, jar, June line.
+2. Lanterns: 0, 7, 8, 11. Under 8: CLOSE missing, HALF always there, TAKE/HOLD still shown if earned. 0 lanterns finishes the chapter.
+3. Each of the six discoveries missing in turn, then recovered on the last day; HOLD only with all six. No &quot;x of 6&quot; on screen anywhere.
+4. Eternal: offered only with its flags; the confirm; NO GO BACK returns to the buttons; free play without Kit and Mittens; chapter replay.
+5. Quit and reload at every step. Quit during the sacrifice = back at the choice, Boo still there. After it = ending kept, Boo gone. Never twice.
+6. Dusk never starts by walking into the square; NOT YET changes nothing.
+7. Post-season free play works with Boo&#x27;s slot empty (nothing needs her).
+8. Game QA profile (floating props, lights, popups, voice timing).
+</pre></details>
+<details><summary><b>Chapter8.cs</b> (385 lines)</summary><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 AND Ch7 ship,
+// then fix compile errors. Every &quot;TODO(build)&quot; is a spot where the real API was not checked from this side.
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// CHAPTER 8, &quot;The Last Midnight&quot; (script/ch8-final.md, LOCKED 12-13). Part 1 = the tick (#001-#014), Grandma&#x27;s page (#015-#030),
+    /// the seal stone (#031-#038), the last day: asking for lanterns (#039-#050), little things (#051-#054), and the nightfall confirm (#055a).
+    /// RULES: the last day is FUN, not a funeral in advance (build priority 1). Nothing says Boo is fading. Dusk never starts by accident.
+    /// &lt;/summary&gt;
+    public partial class Story
+    {
+        public const int C8Tick = 121, C8Day = 122, C8Seal = 123, C8Dusk = 130, C8Elias = 132, C8Midnight = 135, C8Gloomble = 138,
+                         C8Choice = 140, C8Ending = 145, C8After = 146, C8Tuesday = 148, C8LastNight = 149, C8Done = 150;
+        public static int Ch8Cap = C8Done;
+        static bool Capped8(int step) =&gt; Ch8Cap &lt;= step;
+        public static bool Ch8Ready =&gt; App.Save != null &amp;&amp; App.Save.step == C7Done &amp;&amp; App.Save.Has(&quot;ch7_done&quot;);
+        public static bool InCh8 =&gt; App.Save != null &amp;&amp; App.Save.step &gt;= C8Tick &amp;&amp; App.Save.step &lt; C8Done;
+        static bool Has8(string f) =&gt; App.Save != null &amp;&amp; App.Save.Has(f);
+        static bool KitSaved8 =&gt; Has8(&quot;kit_saved&quot;);
+        static bool Absorbed8 =&gt; Has8(&quot;shadows_absorbed&quot;);
+        static bool EliasPath8 =&gt; Has8(&quot;elias_offer_taken&quot;);
+        static Line M8(string t, string n) =&gt; new Line(&quot;Mittens&quot;, t, &quot;m_c8_&quot; + n);
+        static Line H8(string t, string n) =&gt; new Line(Name, t, &quot;h_c8_&quot; + n);
+        static Line K8(string t, string n) =&gt; new Line(&quot;Kit&quot;, t, &quot;k_c8_&quot; + n);
+        static Line O8(string t, string n) =&gt; new Line(&quot;Boo&quot;, t, &quot;o_c8_&quot; + n);
+        static Line E8(string t, string n) =&gt; new Line(&quot;Elias&quot;, t, &quot;e_c8_&quot; + n);
+        static Line Gl8(string t, string n) =&gt; new Line(&quot;Gloomble&quot;, t, &quot;gl_c8_&quot; + n);
+        static Line B8(string t, string n) =&gt; new Line(&quot;Mrs. Bellweather&quot;, t, &quot;b_c8_&quot; + n);
+        static Line Y8(string t, string n) =&gt; new Line(&quot;The Mayor&quot;, t, &quot;y_c8_&quot; + n);
+        static Line T8(string t, string n) =&gt; new Line(&quot;Madame Tatter&quot;, t, &quot;t_c8_&quot; + n);
+        static Line R8(string t, string n) =&gt; new Line(&quot;Old Ratwick&quot;, t, &quot;r_c8_&quot; + n);
+        static Line P8(string t, string n) =&gt; new Line(&quot;Pip&quot;, t, &quot;p_c8_&quot; + n);
+        static Line W8(string t, string n) =&gt; new Line(&quot;Mrs. Wren&quot;, t, &quot;w_c8_&quot; + n);
+        static Line Cr8(string t, string n) =&gt; new Line(&quot;Crumb&quot;, t, &quot;c_c8_&quot; + n);
+        static Line V8(string t, string n) =&gt; new Line(&quot;&quot;, t, &quot;v_c8_&quot; + n); // #135b: no name plate, never say whose voice
+
+        // ---------------- the lantern table (WHAT CARRIES OVER) ----------------
+        // One group = one lantern. 11 possible, 8 needed for CLOSE THE SEAL. Count shown in the pause menu and at the seal stone.
+        public static readonly string[] Lantern8 = { &quot;bellweather&quot;, &quot;tatter&quot;, &quot;pip&quot;, &quot;mayor&quot;, &quot;guardian&quot;, &quot;ratwick&quot;, &quot;wren&quot;, &quot;undertown&quot;, &quot;hill&quot;, &quot;queen&quot;, &quot;forest&quot; };
+        public const int LanternsNeeded8 = 8; // decided 426: keep 8 of 11, balance in playtesting
+        public static int Lanterns8() { int n = 0; foreach (var id in Lantern8) if (Has8(&quot;c8_ask_&quot; + id)) n++; return n; }
+        static void YesLantern8(string id)
+        {
+            if (Has8(&quot;c8_ask_&quot; + id)) return;
+            App.Save.Set(&quot;c8_ask_&quot; + id); App.Save.SetInt(&quot;c8_lanterns&quot;, Lanterns8()); App.Persist(); // TODO(build): SetInt exists? else store as a string flag
+            UI.I.Toast($&quot;A lantern for the square: {Lanterns8()} of 11&quot;, 2.5f);
+        }
+
+        // ---------------- the six discoveries (THE EIGHTH KEY) ----------------
+        // NO meter anywhere (round 2): never show &quot;x of 6&quot; or the list. Grandma&#x27;s pages counter is fine (it&#x27;s an ordinary collectible).
+        public static bool Eighth8()
+        {
+            bool pages = GrandmaPages.Found &gt;= GrandmaPages.Total;                // TODO(build): the real Grandma memory page counter
+            bool booMem = Has8(&quot;c7_s3_drawing&quot;);                                   // the hollow, or the Ch7 replay (#104b)
+            bool kitTrust = !Has8(&quot;kit_wary&quot;);                                     // cleared by #052
+            bool nook = Has8(&quot;c7_s1_nook&quot;);                                        // set by #053d too
+            bool gloomPage = Has8(&quot;c8_gloomble_page&quot;);                             // #048
+            bool refused = Has8(&quot;lesson_heard&quot;) || Has8(&quot;c8_refused_early&quot;);       // #047b on the Elias path
+            return pages &amp;&amp; booMem &amp;&amp; kitTrust &amp;&amp; nook &amp;&amp; gloomPage &amp;&amp; refused;
+        }
+        public static bool EternalOffered8() =&gt; Absorbed8 || EliasPath8 || Has8(&quot;queen_bitten&quot;) || Has8(&quot;wren_bitten&quot;);
+
+        // ---------------- objective ----------------
+
+        public static string Ch8Objective()
+        {
+            var s = App.Save; var pp = Player.I ? Player.I.transform.position : World.Start;
+            if (Ch8Ready) return null; // Ch8 starts straight after Ch7&#x27;s last TICK (#001); TODO(build): if a save sits at C7Done, offer &quot;Chapter 8 is here&quot; at the coffin
+            if (s.step &lt; C8Tick || s.step &gt;= C8Done) return null;
+            switch (s.step)
+            {
+                case C8Tick: return &quot;Grandma&#x27;s book: the page with the tower on it&quot;;
+                case C8Day: return &quot;Find the seal under the ruins in the square&quot;;
+                case C8Seal: return $&quot;Ask Wispwood to bring a light to the square at midnight ({Lanterns8()} of 11)&quot;;
+                case C8Dusk: case C8Elias: return &quot;The square at dusk&quot;;
+                case C8Midnight: return &quot;Break the four shadow knots (the bakery, the grate, the hill road, the manor gate)&quot;;
+                case C8Gloomble: return &quot;Gloomble&quot;;
+                case C8After: case C8Tuesday: return World.InManor(pp) ? &quot;Tuesday. The hill&quot; : &quot;Forget-Me-Not Hill&quot;;
+                case C8LastNight: return &quot;Home. Bedtime&quot;;
+                default: return null;
+            }
+        }
+
+        // ---------------- boot / load / tick ----------------
+
+        static Vector3 BookAt8 =&gt; World.ManorIn + new Vector3(0.4f, 0.98f, 1.1f);   // TODO(build): same table spot as Ch7 TuesdayBookAt
+        static Vector3 SealAt8 =&gt; Tower.RuinsCentre;                                // TODO(build): the ruins centre in the square
+        static Vector3 HookLanternAt8 =&gt; World.ManorDoorIn + new Vector3(-0.6f, 1.4f, 0.2f); // TODO(build): hook by the manor door
+        static Vector3 NookAt8 =&gt; World.ManorIn + new Vector3(-3.0f, 0, 2.5f);       // TODO(build): Grandma&#x27;s reading nook (Ch7 S1)
+        static Vector3 RoofAt8 =&gt; Town.BakeryRoof;                                   // TODO(build): Kit&#x27;s thinking spot since Ch2
+
+        public static void Ch8Boot()
+        {
+            if (!I) return;
+            // #001 starts itself from Ch7&#x27;s last beat: Chapter7End calls I.StartCoroutine(I.Ch8Opening()) after the TICK, if Ch8 is installed.
+            Spot.Add(&quot;Grandma&#x27;s book&quot;, BookAt8, 1.4f, () =&gt; I.StartCoroutine(I.GrandmaPage8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Tick &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+            Spot.Add(&quot;Dig at the ruins&quot;, SealAt8, 3.0f, () =&gt; I.StartCoroutine(I.SealDig8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Day &amp;&amp; !Cutscene);
+            Spot.Add(&quot;Hold your hand over the small print&quot;, SealAt8 + new Vector3(0.3f, 0, 0), 1.0f, () =&gt; I.StartCoroutine(I.NotYet8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Cutscene);
+            // #055a: the ONLY ways dusk starts, both with a confirm
+            Spot.Add(&quot;Wait for nightfall&quot;, BookAt8, 1.4f, () =&gt; I.StartCoroutine(I.Nightfall8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+            Spot.Add(&quot;Wait for nightfall&quot;, SealAt8 + new Vector3(0, 0, -3.5f), 2.0f, () =&gt; I.StartCoroutine(I.Nightfall8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Cutscene);
+            AsksBoot8();      // #039-#050 (this file)
+            LittleBoot8();    // #051-#054 (this file)
+            DuskBoot8();      // Chapter8Dusk.cs
+            MidnightBoot8();  // Chapter8Midnight.cs
+            EndBoot8();       // Chapter8End.cs
+        }
+
+        void Ch8Load()
+        {
+            var s = App.Save;
+            if (InCh8 &amp;&amp; s.step &gt;= C8Tick &amp;&amp; s.step &lt; C8Ending)
+            {   // Kit, Mittens and Boo with you all day (Boo is HERE, enjoy her)
+                kit.gameObject.SetActive(true); kit.enabled = true; kit.Follow = true; kit.FollowDist = 2.4f; kit.Target = null;
+                mittens.Follow = true; BooFollow(true); // TODO(build): Ch7&#x27;s Boo helper follow
+            }
+            if (s.step &gt;= C8Seal) SealProp8(true);
+            if (s.step &gt;= C8Ending) Ch8EndLoad(); // Chapter8End.cs: ending world, Boo&#x27;s slot empty, free play bits
+        }
+
+        bool Ch8Tick()
+        {
+            var s = App.Save; if (s.step &lt; C8Tick || s.step &gt;= C8Done) return false;
+            if (MidnightTick8()) return true;   // Chapter8Midnight.cs (knots, lantern circles)
+            return false;
+        }
+
+        // ---------------- #001-#014: the tick ----------------
+
+        public IEnumerator Ch8Opening()
+        {
+            if (Cutscene) yield break;
+            SceneIn(); var s = App.Save; Debug.Log(&quot;[ch8] begin&quot;);
+            var cardCo = StartCoroutine(Card(&quot;Chapter 8&quot;, &quot;The Last Midnight&quot;, 3.2f, &quot;card-ch8&quot;)); yield return cardCo;
+            // #001: dark kitchen; kitchen clock ticks; then town ticks, uneven, like rain starting. TODO(build): sfx clock_tick x many, spatial
+            yield return Cut(SillAt + new Vector3(-1.6f, 0.7f, -1.5f), SillAt + Vector3.up * 0.25f);
+            yield return new WaitForSeconds(Hold(2.0f, 0.6f));
+            // #002: Mittens opens her eyes; Boo asleep beside her on the cushion
+            yield return Talk(M8(&quot;Up. Quietly. Don&#x27;t wake her.&quot;, &quot;003&quot;));
+            // #004: the kitchen clock, 11:59, the minute hand moves one sixtieth. TODO(build): ClockHands.SetFraction(1f/60f) on every clock
+            ClockFraction8(1f / 60f);
+            yield return Talk(H8(&quot;It moved.&quot;, &quot;005&quot;), M8(&quot;Mm. They all did.&quot;, &quot;006&quot;));
+            s.Set(&quot;c8_tick&quot;); Step = C8Tick; App.Persist();
+            // #007 MORNING: the square, nightclothes, clocks held up
+            yield return UI.I.Fade(1, 0.5f); DayNight.SkipTo(0.30f); UI.I.SceneChange(); TownMorningCrowd8(true);
+            yield return Cut(Town.Square + new Vector3(4, 2.5f, -6), Town.Square + Vector3.up); yield return UI.I.Fade(0, 0.8f);
+            yield return Talk(Y8(&quot;Nobody panic. I&#x27;ve checked, and it&#x27;s... it&#x27;s moving. Is that good? Somebody tell me if that&#x27;s good.&quot;, &quot;008&quot;),
+                B8(&quot;It&#x27;s good if you&#x27;re a clock.&quot;, &quot;009&quot;));
+            yield return Talk(K8(&quot;Hey. Everything&#x27;s ticking. Mrs. Wren&#x27;s clock. The Mayor&#x27;s watch. Mrs. Bellweather&#x27;s egg timer, and that&#x27;s not even a clock.&quot;, &quot;011&quot;));
+            // #012: Boo floats out of the gate upside down, yawning
+            yield return Talk(O8(&quot;Why is everybody up? Is it a party? I&#x27;m not dressed for a party.&quot;, &quot;013a&quot;));
+            yield return new WaitForSeconds(Hold(0.6f, 0.2f)); // she looks at herself
+            yield return Talk(O8(&quot;I&#x27;m never dressed for a party.&quot;, &quot;013b&quot;), M8(&quot;Grandma&#x27;s book. The page with the tower on it. Now, please.&quot;, &quot;014&quot;));
+            TownMorningCrowd8(false); SceneOut();
+        }
+
+        // ---------------- #015-#030: Grandma&#x27;s page ----------------
+
+        IEnumerator GrandmaPage8()
+        {
+            SceneIn(); var s = App.Save;
+            yield return Cut(BookAt8 + new Vector3(0, 1.2f, -0.9f), BookAt8); // TODO(build): page art = the tower, seven lights, thumb smudge
+            yield return Talk(H8(&quot;\&quot;The first midnight never went away. It went to sleep. The promise keeps it sleeping, and the tower keeps the promise.\&quot;&quot;, &quot;017&quot;),
+                K8(&quot;The tower&#x27;s in about four hundred bits.&quot;, &quot;018&quot;),
+                H8(&quot;\&quot;If the tower ever falls, the clocks will start moving again. Slowly, at first. When they reach twelve, the midnight wakes.\&quot;&quot;, &quot;019&quot;),
+                O8(&quot;How many ticks is that?&quot;, &quot;020&quot;), M8(&quot;We&#x27;ve got until midnight. Tonight.&quot;, &quot;021&quot;),
+                K8(&quot;Dad&#x27;s letter said it wanted the whole town.&quot;, &quot;022&quot;));
+            yield return new WaitForSeconds(Hold(1.5f, 0.5f)); // #023 nobody says anything
+            yield return Talk(K8(&quot;Okay. So what do we do? There&#x27;s gotta be something we can do.&quot;, &quot;024&quot;),
+                H8(&quot;\&quot;If there&#x27;s no tower, close it the old way. Seven keys in the seal under the tower. And enough light round it to hold it shut while you turn them. More light than one person has.\&quot;&quot;, &quot;025&quot;),
+                M8(&quot;The seal. Under the ruins.&quot;, &quot;026&quot;),
+                O8(&quot;We need LIGHT? I&#x27;m light!&quot;, &quot;027a&quot;));
+            BooGlowPulse(); // TODO(build): she glows as hard as she can; not much in daytime
+            yield return Talk(O8(&quot;...I&#x27;m more light at night.&quot;, &quot;027b&quot;), H8(&quot;We&#x27;ll need everybody.&quot;, &quot;028&quot;), K8(&quot;Then we ask everybody. Hunter&#x27;s promise.&quot;, &quot;029&quot;));
+            // #030: the facing page (Ch1 g_page2). Show it, hold, turn. Nobody comments.
+            ShowPage8(&quot;g_page2&quot;); yield return new WaitForSeconds(Hold(3.0f, 1.0f)); ShowPage8(null);
+            s.Set(&quot;c8_page&quot;); Step = C8Day; App.Persist();
+            // #040b: Grandma&#x27;s hook lantern, guaranteed for every player (decided 431). Taken automatically on the way out.
+            if (!Has8(&quot;jar_lamp&quot;)) { s.Set(&quot;c8_hook_lantern&quot;); GiveItem(&quot;hooklantern&quot;); } // TODO(build): the real &quot;has Crumb&#x27;s jar lamp&quot; flag + item API
+            SceneOut();
+            if (Has8(&quot;c8_hook_lantern&quot;)) yield return Talk(M8(&quot;Take that. It&#x27;s been waiting.&quot;, &quot;040m&quot;));
+        }
+
+        // ---------------- #031-#038: the seal stone ----------------
+
+        IEnumerator SealDig8()
+        {
+            SceneIn(); var s = App.Save;
+            // #031 GAMEPLAY (short): a few big stones. Stone Knock cracks, Moth Line pulls, Boo floats through: &quot;This one&#x27;s hollow!&quot;
+            // TODO(build): 3-4 RuinStone props with Knock/Hook handlers; Boo marks the hollow one. Coroutine waits until all cleared.
+            yield return RuinStones8();
+            SealProp8(true);
+            yield return Cut(SealAt8 + new Vector3(0, 3.2f, -2.5f), SealAt8);
+            yield return Talk(M8(&quot;That&#x27;s hers.&quot;, &quot;033&quot;), K8(&quot;And the little one?&quot;, &quot;034&quot;));
+            yield return new WaitForSeconds(Hold(1.5f, 0.5f)); // #035 Mittens doesn&#x27;t answer
+            if (KitSaved8)
+            {   // #036: six keys in, one hole empty (the fifth is on Elias&#x27;s wrist)
+                SealKeys8(6, 0.25f);
+                yield return Talk(K8(&quot;We need the last one.&quot;, &quot;037&quot;), H8(&quot;Elias has it.&quot;, &quot;037a&quot;), K8(&quot;Then Elias is getting asked too.&quot;, &quot;037b&quot;));
+            }
+            else SealKeys8(7, 0.25f);
+            s.Set(&quot;c8_seal_found&quot;); Step = C8Seal; App.Persist();
+            SceneOut();
+            UI.I.Toast($&quot;Ask Wispwood to bring a light to the square at midnight. Lanterns: {Lanterns8()} of 11&quot;, 4f);
+        }
+        IEnumerator NotYet8() { yield return Talk(M8(&quot;Not yet.&quot;, &quot;035a&quot;)); } // #035a: she doesn&#x27;t know why she said it
+
+        // ---------------- #039-#050: asking (all optional) ----------------
+        // Each ask is short. Boo says something to everyone and they say something back to HER.
+
+        void AsksBoot8()
+        {
+            Ask8(&quot;bellweather&quot;, Town.BakeryDoor, () =&gt; I.StartCoroutine(I.AskBellweatherCo8()));
+            Ask8(&quot;undertown&quot;, Undertown.Gate, () =&gt; I.StartCoroutine(I.AskCrumbCo8()));
+            Ask8(&quot;wren&quot;, Town.WrenDoor, () =&gt; I.StartCoroutine(I.AskWrenCo8()));
+            Ask8(&quot;tatter&quot;, Town.TatterShop, () =&gt; I.StartCoroutine(I.AskTatterCo8()));
+            Ask8(&quot;ratwick&quot;, Town.RatwickShop, () =&gt; I.StartCoroutine(I.AskRatwickCo8()));
+            Ask8(&quot;pip&quot;, Town.PipSpot, () =&gt; I.StartCoroutine(I.AskPipCo8()));
+            Ask8(&quot;mayor&quot;, Town.MayorSpot, () =&gt; I.StartCoroutine(I.AskMayorCo8()));
+            Ask8(&quot;hill&quot;, Hill.At, () =&gt; I.StartCoroutine(I.AskHillCo8()));
+            Ask8(&quot;queen&quot;, Greenhouse.Centre, () =&gt; I.StartCoroutine(I.AskQueenCo8()));
+            Ask8(&quot;forest&quot;, Forest.Edge, () =&gt; I.StartCoroutine(I.AskForestCo8()));
+            // Guardian: always yes, no scene needed beyond a short visit (jar lights through every grate). TODO(build): workshop spot
+            Ask8(&quot;guardian&quot;, Workshop.GuardianSpot, () =&gt; I.StartCoroutine(I.AskGuardian8()));
+            // Ratwick&#x27;s discount: once, on a later visit (#044a)
+            Spot.Add(&quot;Old Ratwick&quot;, Town.RatwickShop, 1.6f, () =&gt; I.StartCoroutine(I.RatwickDiscount8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; Has8(&quot;c8_ask_ratwick&quot;) &amp;&amp; !Has8(&quot;c8_discount&quot;) &amp;&amp; !Cutscene);
+            // #048: Grandma&#x27;s last chalkboard (the &quot;Gloomble&#x27;s true nature&quot; discovery)
+            Spot.Add(&quot;A small chalk drawing&quot;, Workshop.BehindGuardian, 1.2f, () =&gt; I.StartCoroutine(I.GloomblePage8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Has8(&quot;c8_gloomble_page&quot;) &amp;&amp; !Cutscene);
+        }
+        static void Ask8(string id, Vector3 at, System.Action go) =&gt; Spot.Add(&quot;Ask for a lantern&quot;, at, 1.8f, go,
+            () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Has8(&quot;c8_ask_&quot; + id) &amp;&amp; !Cutscene); // TODO(build): the per-NPC talk prompt instead of a bare Spot
+
+        public IEnumerator AskBellweatherCo8()
+        {
+            yield return Talk(B8(&quot;A lantern? I&#x27;ll bring two. One for the square and one to hit things with.&quot;, &quot;040&quot;), B8(&quot;And you, missy. No wandering off.&quot;, &quot;040a&quot;));
+            if (Has8(&quot;c8_hook_lantern&quot;)) yield return Talk(B8(&quot;Good lantern. Bring it back. Or don&#x27;t. Just bring yourself back.&quot;, &quot;040b&quot;));
+            yield return Talk(O8(&quot;Can I smell the bread?&quot;, &quot;040c&quot;), B8(&quot;Of course you can.&quot;, &quot;040d&quot;));
+            // she takes an enormous breath. TODO(build): Boo inhale anim
+            yield return Talk(O8(&quot;I&#x27;m full.&quot;, &quot;040e&quot;));
+            YesLantern8(&quot;bellweather&quot;);
+        }
+        public IEnumerator AskCrumbCo8()
+        {
+            if (Has8(&quot;supper_filled&quot;)) { yield return Talk(Cr8(&quot;The King says yes. The King says we are bringing EVERY candle. The King says it&#x27;s a very big yes.&quot;, &quot;041&quot;)); YesLantern8(&quot;undertown&quot;); yield break; }
+            yield return Talk(Cr8(&quot;I&#x27;ll come. I don&#x27;t know if the others will.&quot;, &quot;041a&quot;));
+            int pick = -1; UI.I.Choice(new[] { &quot;We took your key. I&#x27;m sorry.&quot;, &quot;Thanks, Crumb.&quot; }, i =&gt; pick = i); // TODO(build): real choice UI
+            while (pick &lt; 0) yield return null;
+            if (pick == 0) { yield return Talk(H8(&quot;We took your key. I&#x27;m sorry.&quot;, &quot;041b&quot;), Cr8(&quot;...I&#x27;ll tell them you said that.&quot;, &quot;041c&quot;)); App.Save.Set(&quot;c8_undertown_sorry&quot;); YesLantern8(&quot;undertown&quot;); }
+            // without the sorry: only Crumb comes (#100b), and he isn&#x27;t the Undertown lantern
+        }
+        public IEnumerator AskWrenCo8()
+        {
+            if (!Has8(&quot;wren_bitten&quot;)) { yield return Talk(W8(&quot;I don&#x27;t go out after dark, dear.&quot;, &quot;042a&quot;), W8(&quot;Well. I suppose it isn&#x27;t going to be after dark if it&#x27;s midnight forever. I&#x27;ll get my coat.&quot;, &quot;042b&quot;)); YesLantern8(&quot;wren&quot;); yield break; }
+            // #042a: door stays shut; the last chance in the season to say sorry
+            int pick = -1; UI.I.Choice(new[] { &quot;Say sorry through the door&quot;, &quot;Leave her be&quot; }, i =&gt; pick = i);
+            while (pick &lt; 0) yield return null;
+            if (pick == 0) { yield return Talk(H8(&quot;I&#x27;m sorry, Mrs. Wren. For before.&quot;, &quot;042c&quot;), W8(&quot;...I&#x27;ll think about it.&quot;, &quot;042d&quot;)); App.Save.Set(&quot;c8_wren_sorry&quot;); YesLantern8(&quot;wren&quot;); } // she comes late, stands at the back
+        }
+        public IEnumerator AskTatterCo8()
+        {
+            yield return Talk(T8(&quot;Of course, dear. My cousins will come too. Moths love a lantern. It&#x27;s their whole personality.&quot;, &quot;043&quot;));
+            if (Has8(&quot;c7_blueprints&quot;)) { yield return Talk(T8(&quot;Couldn&#x27;t sleep. All that ticking.&quot;, &quot;043a&quot;)); GiveBlueprintPiece8(); } // TODO(build): the player&#x27;s pick, legendary tier
+            yield return Talk(O8(&quot;Can you make me a hat?&quot;, &quot;043b&quot;), T8(&quot;Darling, it would fall straight through you.&quot;, &quot;043c&quot;), O8(&quot;I&#x27;d hold it on.&quot;, &quot;043d&quot;), T8(&quot;...With what?&quot;, &quot;043e&quot;));
+            yield return new WaitForSeconds(Hold(0.8f, 0.3f)); // she looks at her own hands, puzzled (decided 430: KEEP)
+            yield return Talk(O8(&quot;...Hm.&quot;, &quot;043f&quot;));
+            YesLantern8(&quot;tatter&quot;);
+        }
+        public IEnumerator AskRatwickCo8() { yield return Talk(R8(&quot;A lantern costs three moon drops.&quot;, &quot;044&quot;)); yield return new WaitForSeconds(Hold(0.8f, 0.3f)); yield return Talk(R8(&quot;...Fine. Free. Don&#x27;t tell anyone.&quot;, &quot;044x&quot;)); YesLantern8(&quot;ratwick&quot;); }
+        IEnumerator RatwickDiscount8()
+        {
+            App.Save.Set(&quot;c8_discount&quot;);
+            yield return Talk(O8(&quot;Mr. Ratwick, do ghosts get a discount?&quot;, &quot;044b&quot;), R8(&quot;Are you buying something?&quot;, &quot;044c&quot;), O8(&quot;No.&quot;, &quot;044d&quot;), R8(&quot;Then you&#x27;ve already got one.&quot;, &quot;044e&quot;));
+        }
+        public IEnumerator AskPipCo8() { yield return Talk(P8(&quot;I made it myself. It&#x27;s a moon.&quot;, &quot;045&quot;), O8(&quot;It&#x27;s the best moon.&quot;, &quot;045a&quot;)); YesLantern8(&quot;pip&quot;); }
+        public IEnumerator AskMayorCo8()
+        {
+            yield return Talk(Y8(&quot;I&#x27;ll make a speech!&quot;, &quot;046&quot;)); // everyone: no. TODO(build): crowd &quot;no&quot; murmur sfx
+            yield return Talk(Y8(&quot;...I&#x27;ll bring a lantern.&quot;, &quot;046x&quot;), O8(&quot;Can I be in your speech?&quot;, &quot;046a&quot;), Y8(&quot;You can BE the speech!&quot;, &quot;046b&quot;), O8(&quot;...No thank you.&quot;, &quot;046c&quot;));
+            YesLantern8(&quot;mayor&quot;);
+        }
+        public IEnumerator AskHillCo8()
+        {
+            if (Has8(&quot;names_returned&quot;)) { HillFiddleNote8(); YesLantern8(&quot;hill&quot;); } // #047 one note for yes
+            else
+            {   // #047 / #047a: the three lights hang apart and don&#x27;t answer until the names are read
+                int pick = -1; UI.I.Choice(new[] { &quot;Sit and read their names&quot;, &quot;Not now&quot; }, i =&gt; pick = i);
+                while (pick &lt; 0) yield return null;
+                if (pick == 0) { yield return Talk(H8(&quot;Jasper. Nell. Otto.&quot;, &quot;047a&quot;)); HillLightsJoin8(); YesLantern8(&quot;hill&quot;); }
+            }
+            if (EliasPath8 &amp;&amp; !Has8(&quot;c8_refused_early&quot;)) yield return EliasAtStone8(); // #047b
+        }
+        IEnumerator EliasAtStone8()
+        {
+            yield return Talk(E8(&quot;Come tonight, little bat. All of you. I&#x27;ll keep you just as you are.&quot;, &quot;047b&quot;));
+            int pick = -1; UI.I.Choice(new[] { &quot;No. Not like that.&quot;, &quot;(say nothing)&quot; }, i =&gt; pick = i);
+            while (pick &lt; 0) yield return null;
+            if (pick == 0) { yield return Talk(H8(&quot;No. Not like that.&quot;, &quot;047c&quot;)); App.Save.Set(&quot;c8_refused_early&quot;); } // he nods as if he expected it
+        }
+        public IEnumerator AskQueenCo8()
+        {
+            // #049: calmed/sung = lands, gold moonberry (full heal once). fought = comes if asked. bitten = sit very still with the lantern.
+            if (Has8(&quot;queen_calmed&quot;) || Has8(&quot;queen_sung&quot;)) { GiveItem(&quot;goldmoonberry&quot;); YesLantern8(&quot;queen&quot;); yield break; } // TODO(build): real Ch1 queen flags
+            if (!Has8(&quot;queen_bitten&quot;)) { YesLantern8(&quot;queen&quot;); yield break; }
+            UI.I.Toast(&quot;Sit very still with the lantern.&quot;, 3f);
+            yield return SitStill8(6f); // TODO(build): no input for 6 s; any move resets the timer; no fail
+            YesLantern8(&quot;queen&quot;);
+        }
+        public IEnumerator AskForestCo8() { /* #050: released = Duskmane bows; absorbed = the grey rabbit hops to their feet and sits */ yield return new WaitForSeconds(Hold(2f, 0.6f)); YesLantern8(&quot;forest&quot;); }
+        public IEnumerator AskGuardian8() { yield return new WaitForSeconds(Hold(1.5f, 0.5f)); YesLantern8(&quot;guardian&quot;); } // jar lights glow up through every grate
+
+        IEnumerator GloomblePage8()
+        {
+            SceneIn(); App.Save.Set(&quot;c8_gloomble_page&quot;); App.Persist();
+            // #048: chalk drawing of a little round fuzzy thing with big eyes, all alone in a lot of dark. Grandma&#x27;s words under it (see script #048).
+            yield return Cut(Workshop.BehindGuardian + new Vector3(0, 1.4f, -1.2f), Workshop.BehindGuardian + Vector3.up);
+            yield return Talk(O8(&quot;It&#x27;s sad.&quot;, &quot;048a1&quot;)); yield return new WaitForSeconds(Hold(0.6f, 0.2f)); yield return Talk(O8(&quot;It&#x27;s got a little face.&quot;, &quot;048a2&quot;));
+            SceneOut();
+        }
+
+        // ---------------- #051-#054: little things on the last day ----------------
+
+        void LittleBoot8()
+        {
+            Spot.Add(&quot;Kit&quot;, RoofAt8, 1.6f, () =&gt; I.StartCoroutine(I.KitRoof8()), () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Has8(&quot;c8_kit_roof&quot;) &amp;&amp; !Cutscene);
+            Spot.Add(&quot;Mittens&quot;, NookAt8, 1.4f, () =&gt; I.StartCoroutine(I.MittensNook8()), () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Has8(&quot;c8_mittens_nook&quot;) &amp;&amp; !Cutscene);
+            Spot.Add(&quot;Boo&quot;, SillAt, 1.4f, () =&gt; I.StartCoroutine(I.BooSun8()), () =&gt; App.Save != null &amp;&amp; App.Save.step == C8Seal &amp;&amp; !Has8(&quot;c8_boo_sun&quot;) &amp;&amp; !Cutscene);
+        }
+        IEnumerator KitRoof8()
+        {
+            App.Save.Set(&quot;c8_kit_roof&quot;); // hand on his coat pocket, over the letter
+            yield return Talk(K8(&quot;I think I&#x27;ll open it tomorrow. In the morning. Dad always liked mornings.&quot;, &quot;051a&quot;), H8(&quot;Then we&#x27;ll make sure there&#x27;s a morning.&quot;, &quot;051b&quot;), K8(&quot;Yeah. Hunter&#x27;s promise.&quot;, &quot;051c&quot;));
+            if (Has8(&quot;kit_wary&quot;))
+            {
+                yield return Talk(H8(&quot;I&#x27;m sorry about the shadow stuff. I never wanted to scare you.&quot;, &quot;052a&quot;), K8(&quot;You didn&#x27;t scare me. You worried me. ...It&#x27;s different.&quot;, &quot;052b&quot;));
+                App.Save.Clear(&quot;kit_wary&quot;); App.Save.Set(&quot;c8_kit_sorry&quot;); // TODO(build): Clear() name
+            }
+            App.Persist();
+        }
+        // #051d-h: once, any time Kit is walking with them (call from Ch8Tick after ~90 s of walking together in C8Seal)
+        public IEnumerator HunterBoo8()
+        {
+            App.Save.Set(&quot;c8_hunter&quot;);
+            yield return Talk(O8(&quot;Kit, am I a hunter?&quot;, &quot;051e&quot;), K8(&quot;What do you hunt?&quot;, &quot;051f&quot;), O8(&quot;Bells.&quot;, &quot;051g&quot;), K8(&quot;Alright. You&#x27;re a hunter.&quot;, &quot;051h&quot;));
+        }
+        IEnumerator MittensNook8()
+        {
+            bool inNook = Has8(&quot;c7_s1_nook&quot;);
+            yield return Talk(M8(&quot;Grandma always knows what to do. Usually writes it down somewhere, too.&quot;, &quot;053a&quot;), H8(&quot;Well, we found her page.&quot;, &quot;053b&quot;), M8(&quot;...Yes. I suppose we did.&quot;, &quot;053c&quot;));
+            if (!inNook) { yield return MittensWalkToShawl8(); App.Save.Set(&quot;c7_s1_nook&quot;); } // #053d: no words
+            App.Save.Set(&quot;c8_mittens_nook&quot;); App.Persist();
+        }
+        IEnumerator BooSun8()
+        {
+            App.Save.Set(&quot;c8_boo_sun&quot;); // #054: Boo sitting IN the late afternoon sunbeam on the sill
+            yield return Talk(O8(&quot;I&#x27;m practising.&quot;, &quot;054a&quot;), H8(&quot;Practising what?&quot;, &quot;054b&quot;), O8(&quot;Being in the sun. I want to be good at it.&quot;, &quot;054c1&quot;));
+            // she fades a bit more in the beam; she shuffles to the edge of it
+            yield return Talk(O8(&quot;...I&#x27;m going to be good at it LATER.&quot;, &quot;054c2&quot;));
+            App.Persist(); // #054d: the one seed. Nothing sad is said. PROTECTED.
+        }
+
+        // ---------------- #055a: nightfall, only by choice ----------------
+
+        IEnumerator Nightfall8()
+        {
+            int pick = -1;
+            UI.I.Choice(new[] { &quot;GO&quot;, &quot;NOT YET&quot; }, i =&gt; pick = i,
+                $&quot;Lanterns for the square: {Lanterns8()} of 11. Once night comes, you can&#x27;t ask anyone else or look for anything more today. Go now?&quot;); // TODO(build): choice with a header line
+            while (pick &lt; 0) yield return null;
+            if (pick != 0) yield break; // NOT YET changes nothing
+            Step = C8Dusk; App.Persist();
+            yield return DuskStart8(); // Chapter8Dusk.cs
+        }
+    }
+}
+</pre></details>
+<details><summary><b>Chapter8Dusk.cs</b> (91 lines)</summary><pre>// STAGED FILE, NOT COMPILED (12-13). See Chapter8.cs header and PLAN.md.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;CHAPTER 8 part 2: ACT II, DUSK (#056-#088). Elias&#x27;s offer, the NO, the Elias fight, the key and the jar, June, midnight strikes.&lt;/summary&gt;
+    public partial class Story
+    {
+        void DuskBoot8() { }
+
+        IEnumerator DuskStart8()
+        {
+            SceneIn(); var s = App.Save; var p = Player.I;
+            yield return UI.I.Fade(1, 0.6f); DayNight.SkipTo(0.74f); UI.I.SceneChange();
+            // #056: square empty except ruins + seal; dozens of SILVER lanterns lit on every post and sill. Nobody saw who lit them.
+            SilverLanterns8(true); // TODO(build): ~30 silver lantern props round the square edge, cold light
+            // #057: Elias on the edge of the seal stone, his lantern beside him. kit_saved = fifth key at his wrist. elias path = jar on his knee.
+            EliasProp8(true, KitSaved8, EliasPath8);
+            p.Teleport(SealAt8 + new Vector3(0, 0, -6f), 0);
+            yield return Cut(SealAt8 + new Vector3(3, 1.8f, -5), SealAt8 + Vector3.up); yield return UI.I.Fade(0, 0.8f);
+            yield return Talk(E8(&quot;Hello, little bat. Kit. Mittens.&quot;, &quot;058a&quot;));
+            yield return new WaitForSeconds(Hold(0.8f, 0.3f)); // he sees Boo, his face softens
+            yield return Talk(E8(&quot;And you.&quot;, &quot;058b&quot;), O8(&quot;Hello, sad man.&quot;, &quot;059&quot;),
+                E8(&quot;It&#x27;s nearly time. Would you sit with me for a minute? Just for a little while.&quot;, &quot;060&quot;));
+            if (KitSaved8) yield return Talk(K8(&quot;We&#x27;re closing the seal. We need the key.&quot;, &quot;061&quot;));
+            else yield return Talk(K8(&quot;We&#x27;re closing the seal, Elias.&quot;, &quot;061a&quot;));
+            yield return Talk(E8(&quot;I know. I&#x27;ve been watching you all day, asking everybody. She&#x27;d have done the same. She did, once.&quot;, &quot;062&quot;),
+                E8(&quot;Can I tell you what happens if you close it? The clocks go on. Twelve, then one, then morning, then another morning. And everybody starts leaving again. Slowly. The way they do.&quot;, &quot;063&quot;));
+            yield return Cut(SealAt8 + new Vector3(1, 1.4f, -1.5f), SealAt8 + Vector3.up * 1.2f); // #064 a long, kind look at Boo
+            yield return new WaitForSeconds(Hold(1.6f, 0.5f));
+            yield return Talk(E8(&quot;You missed her terribly, didn&#x27;t you? When she was gone.&quot;, &quot;065&quot;), O8(&quot;I missed everybody too. It was very boring without them.&quot;, &quot;066&quot;),
+                E8(&quot;What if you never had to miss each other again, little bat? I could give you that. All of you, together. Just as you are now. Forever.&quot;, &quot;067&quot;));
+            // #068-#069: silence; Kit, Mittens, Boo all look at the hero. NO TIMER. The only button: NO.
+            int pick = -1; UI.I.Choice(new[] { &quot;NO&quot; }, i =&gt; pick = i); while (pick &lt; 0) yield return null;
+            yield return Talk(H8(&quot;No.&quot;, &quot;070&quot;), E8(&quot;Why not?&quot;, &quot;071&quot;), H8(&quot;Because everybody would be stuck. Even if they wanted to go somewhere.&quot;, &quot;072&quot;));
+            if (Has8(&quot;lesson_heard&quot;)) yield return Talk(H8(&quot;You heard her. Missing somebody doesn&#x27;t mean you stop being happy.&quot;, &quot;072a&quot;));
+            else yield return Talk(H8(&quot;You&#x27;ve got Grandma&#x27;s lesson on your knee and you won&#x27;t even open it.&quot;, &quot;072b&quot;));
+            yield return Talk(O8(&quot;But I like going places.&quot;, &quot;072c&quot;), E8(&quot;Oh, my dear. I was hoping you wouldn&#x27;t say that.&quot;, &quot;073&quot;));
+            // #074: he stands, lifts his lantern, every silver lantern brightens, the town goes quiet, even the ticking
+            SilverLanternsFlare8(); ClockTicksMute8(true);
+            yield return Talk(E8(&quot;I&#x27;m sorry, little bat. One day you&#x27;ll understand.&quot;, &quot;075&quot;));
+            Step = C8Elias; App.Persist(); SceneOut();
+            yield return EliasFight8();
+        }
+
+        // #076 FIGHT: ELIAS VANE. Friend rescues on; all four help (Kit traps, sling, hunting whistle stuns lantern moths; Mittens distracts; Boo glows, BOO!).
+        //  P1 THE SILVER LANTERNS: each lantern&#x27;s beam makes whoever stands in it FORGET a power a few seconds (Ch7 FORGOTTEN). Put them out: knock, hook,
+        //     or Boo pushes a lantern&#x27;s SHADOW and it tips (her shadow push works on every path; see IMPLEMENTATION CHECKS).
+        //  P2 STILL MINUTE: silver ring round him, everything inside freezes. Stay out, hit him when it drops.
+        //     [power_stillminute] the hero&#x27;s own Still Minute cancels his once: &quot;You kept it! Oh, good.&quot; (script #076b)
+        //  P3 THE LANTERN: him and his lantern, tired; it flickers silver/gold. Hit the lantern, not him.
+        //  #076d LOSING: he never hurts them. Sits them down by the seal (&quot;There. Rest.&quot;) and restarts from P3&#x27;s start, once; then from the start.
+        IEnumerator EliasFight8()
+        {
+            // TODO(build): EliasFight8 on the existing boss framework (Ch7 Guardian pattern). When won -&gt; EliasBeaten8().
+            yield break;
+        }
+
+        public IEnumerator EliasBeaten8()
+        {
+            SceneIn(); var s = App.Save; s.Set(&quot;elias_beaten&quot;);
+            // #077: the lantern cracks; the silver goes out with a sigh; every silver lantern goes out; he sits down hard on the seal stone
+            SilverLanterns8(false); ClockTicksMute8(false);
+            yield return new WaitForSeconds(Hold(1.8f, 0.6f));
+            yield return Talk(E8(&quot;...Well. Look at you.&quot;, &quot;078&quot;));
+            if (KitSaved8)
+            {   // #079: he looks at the key a long time, unhooks the chain, holds it out to KIT, not the hero
+                yield return new WaitForSeconds(Hold(1.5f, 0.5f));
+                yield return Talk(E8(&quot;Your father&#x27;s key. I kept it safe. I keep everything safe.&quot;, &quot;080&quot;), K8(&quot;Yeah. You do.&quot;, &quot;080a&quot;)); // not angry; that&#x27;s the sad part
+                s.Set(&quot;c8_key5_back&quot;);
+            }
+            if (EliasPath8)
+            {   // #081: the jar, both hands, to the hero
+                yield return Talk(E8(&quot;She still has one more thing to tell you. You should hear it. I couldn&#x27;t.&quot;, &quot;081&quot;));
+                s.Set(&quot;c8_jar_back&quot;); GiveItem(&quot;lessonjar&quot;);
+            }
+            if (KitSaved8) SealKeys8(7, 0.25f); // #082: the last key in; seven lights, all weak
+            if (EliasPath8) { yield return Talk(E8(&quot;Her name was June. My girl.&quot;, &quot;083&quot;)); yield return new WaitForSeconds(Hold(1.0f, 0.4f)); yield return Talk(E8(&quot;June.&quot;, &quot;083x&quot;)); }
+            else { yield return new WaitForSeconds(Hold(1.0f, 0.4f)); yield return Talk(E8(&quot;June.&quot;, &quot;083a&quot;)); } // slowly, like it costs a lot
+            yield return Talk(O8(&quot;That&#x27;s a nice name.&quot;, &quot;084&quot;), E8(&quot;It is. She&#x27;d have liked you. She laughed at everything too.&quot;, &quot;085&quot;));
+            // #086: every clock ticks at once, LOUD, then again; all minute hands reach twelve
+            ClockFraction8(1f); ClockTickAll8(2);
+            // #087: no tower bell. The fallen face&#x27;s smashed hands creep to twelve by magic; one deep cracked BONG from UNDER the ruins; then every clock strikes twelve.
+            RuinFaceToTwelve8(); yield return new WaitForSeconds(Hold(1.2f, 0.4f)); BongUnderRuins8(); yield return ClockStrikeTwelve8();
+            yield return Talk(E8(&quot;Oh, no. No, not yet, old friend, I&#x27;m not ready. I haven&#x27;t...&quot;, &quot;088a&quot;), E8(&quot;I promised it. I promised it nobody would leave.&quot;, &quot;088b&quot;));
+            Step = C8Midnight; App.Persist(); SceneOut();
+            yield return MidnightRises8(); // Chapter8Midnight.cs
+        }
+    }
+}
+</pre></details>
+<details><summary><b>Chapter8Midnight.cs</b> (197 lines)</summary><pre>// STAGED FILE, NOT COMPILED (12-13). See Chapter8.cs header and PLAN.md.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// CHAPTER 8 part 3: ACT III, THE LAST MIDNIGHT (#089-#111) and THE CHOICE (#112-#114).
+    /// MECHANIC (HOW IT WORKS): the midnight KEEPS anything living it touches (silver, still). The seven lit keys hold the last pool in a ring
+    /// on EVERY route, even with 0 lanterns; lanterns are the extra light to close the seal all the way. Boo isn&#x27;t alive (can&#x27;t be kept) but can&#x27;t touch.
+    /// Build priority 2: the town arriving with lanterns is the big payoff of the whole season. Priority 3: Gloomble stays sympathetic, even in the fight.
+    /// &lt;/summary&gt;
+    public partial class Story
+    {
+        readonly bool[] knot8 = new bool[4]; // bakery, grate, hill road, manor gate
+        static readonly string[] KnotFlag8 = { &quot;c8_knot_bakery&quot;, &quot;c8_knot_grate&quot;, &quot;c8_knot_hill&quot;, &quot;c8_knot_gate&quot; };
+
+        void MidnightBoot8()
+        {
+            Spot.Add(&quot;The oven&quot;, Town.BakeryOven, 1.4f, () =&gt; I.StartCoroutine(I.KnotBakery8()), () =&gt; KnotOpen8(0));
+            Spot.Add(&quot;The Supper Bell&quot;, Undertown.GrateBell, 1.6f, () =&gt; I.StartCoroutine(I.KnotGrate8()), () =&gt; KnotOpen8(1));
+            Spot.Add(&quot;Read the names&quot;, Hill.RoadFog, 2.4f, () =&gt; I.StartCoroutine(I.KnotHill8()), () =&gt; KnotOpen8(2));
+            Spot.Add(&quot;The moonberry plant&quot;, World.GardenMoonberry, 1.6f, () =&gt; I.StartCoroutine(I.KnotGate8()), () =&gt; KnotOpen8(3));
+        }
+        static bool KnotOpen8(int i) =&gt; App.Save != null &amp;&amp; App.Save.step == C8Midnight &amp;&amp; !Has8(KnotFlag8[i]) &amp;&amp; !Cutscene;
+        bool MidnightTick8()
+        {
+            // TODO(build): frozen-silver volumes on streets with no lantern; walking into dark = slowed + silvering screen edge, never a death (nobody is hurt, only kept).
+            return false;
+        }
+
+        // ---------------- #089-#099: it rises; the lanterns come ----------------
+
+        IEnumerator MidnightRises8()
+        {
+            SceneIn(); var s = App.Save;
+            // #089: the dark comes up out of the seal, keyholes, cracks, like water: deep blue, soft, cold stars. Rises over the houses. Huge. Two round eyes.
+            GloombleBig8(true); // art portrait-gloomble (decided: sad, frightened underneath, silver knots appear only in phase 3)
+            yield return Cut(SealAt8 + new Vector3(0, 2, -10), SealAt8 + Vector3.up * 8);
+            yield return Talk(E8(&quot;Hello, Gloomble.&quot;, &quot;090&quot;), K8(&quot;It&#x27;s got a NAME?&quot;, &quot;091&quot;), E8(&quot;Everything has a name. I gave it one. Nobody had ever given it anything.&quot;, &quot;092&quot;),
+                Gl8(&quot;...everyone goes.&quot;, &quot;093&quot;), Gl8(&quot;you said. you SAID. nobody leaves.&quot;, &quot;094&quot;));
+            // #095: it spreads down the streets; people freeze mid-step, silver. Lantern-holders are waiting INDOORS with lanterns lit (they&#x27;re not frozen).
+            TownFreeze8(true);
+            yield return Talk(M8(&quot;It&#x27;s keeping them. All of them. Like he wanted.&quot;, &quot;096&quot;), E8(&quot;No... not like this. This isn&#x27;t what I meant.&quot;, &quot;097&quot;),
+                H8(&quot;Lanterns. Everybody with a lantern. NOW.&quot;, &quot;098&quot;));
+            yield return LanternsArrive8();
+            SceneOut();
+            UI.I.Toast(&quot;Break the four shadow knots: the bakery, the grate, the hill road, the manor gate.&quot;, 4f);
+        }
+
+        // #099 / #099a: THE BIG PAYOFF. Every yes comes out, each with its own look. Fewer lanterns = more dark streets, never a fail.
+        IEnumerator LanternsArrive8()
+        {
+            yield return CutWide8(); // TODO(build): a slow pan round the square, one beat per yes, music swells (no words)
+            if (Has8(&quot;c8_ask_bellweather&quot;)) yield return Beat8(&quot;bellweather&quot;); // two lanterns, one for hitting things
+            if (Has8(&quot;c8_ask_undertown&quot;)) yield return Beat8(&quot;undertown&quot;);     // rats pour out of the grates with candles (fewer if they came after a sorry)
+            if (Has8(&quot;c8_ask_pip&quot;)) yield return Beat8(&quot;pip&quot;);                 // the paper moon
+            if (Has8(&quot;c8_ask_tatter&quot;)) yield return Beat8(&quot;tatter&quot;);           // moths in a cloud
+            if (Has8(&quot;c8_ask_queen&quot;)) yield return Beat8(&quot;queen&quot;);             // a bigger cloud
+            if (Has8(&quot;c8_ask_hill&quot;)) yield return Beat8(&quot;hill&quot;);               // three warm lights on the hill
+            if (Has8(&quot;c8_ask_forest&quot;)) yield return Beat8(Absorbed8 ? &quot;rabbit&quot; : &quot;duskmane&quot;); // #099a: the grey rabbit in its OWN small circle of grey light
+            if (Has8(&quot;c8_ask_guardian&quot;)) yield return Beat8(&quot;guardian&quot;);       // jar lights glowing up through every grate
+            if (Has8(&quot;c8_ask_wren&quot;)) yield return Beat8(Has8(&quot;c8_wren_sorry&quot;) ? &quot;wren_late&quot; : &quot;wren&quot;); // after a sorry: late, at the back
+            if (Has8(&quot;c8_ask_mayor&quot;)) yield return Beat8(&quot;mayor&quot;);
+            if (Has8(&quot;c8_ask_ratwick&quot;)) yield return Beat8(&quot;ratwick&quot;);
+            TownLanternCircles8(); // TODO(build): each yes = a lit circle holding back the dark in its part of town
+        }
+
+        // ---------------- #100-#101: the four knots (any order) ----------------
+
+        IEnumerator KnotBakery8()
+        {   // #100a: inside the oven; Kit up the bread chute again
+            yield return KitChute8();
+            if (Has8(&quot;c8_ask_bellweather&quot;)) yield return Talk(B8(&quot;Kit Thorn, why are you in my oven?&quot;, &quot;100a&quot;)); // real Ch4 line was b_c4_142: TODO(build) REUSE that clip
+            // not asked: she&#x27;s frozen silver in the doorway; Kit squeezes past, carefully. No line.
+            yield return KnotDone8(0);
+        }
+        IEnumerator KnotGrate8()
+        {   // #100b: knot round the Supper Bell; Boo pushes the bell&#x27;s SHADOW and rings it
+            yield return BooRingsSupperBell8();
+            // Undertown came: every rat candle lights, grates glow. Didn&#x27;t: only Crumb&#x27;s one candle answers from far down (Crumb ALWAYS comes, he&#x27;s Boo&#x27;s friend; not a lantern).
+            UndertownCandles8(Has8(&quot;c8_ask_undertown&quot;));
+            if (!Has8(&quot;c8_ask_undertown&quot;)) yield return new WaitForSeconds(Hold(2.0f, 0.6f)); // it just takes a little longer
+            yield return KnotDone8(1);
+        }
+        IEnumerator KnotHill8()
+        {   // #100c: a fog of forgetting; read the names walking through it (names_returned: the three ghosts read with you)
+            yield return ReadThroughFog8(Has8(&quot;names_returned&quot;));
+            yield return KnotDone8(2);
+        }
+        IEnumerator KnotGate8()
+        {   // #100d: Moth Line across the dark to the moonberry plant; it glows; the knot burns off in gold
+            yield return MothLineTo8(World.GardenMoonberry);
+            yield return KnotDone8(3);
+        }
+        IEnumerator KnotDone8(int i)
+        {
+            App.Save.Set(KnotFlag8[i]); App.Persist();
+            int left = 0; foreach (var f in KnotFlag8) if (!Has8(f)) left++;
+            if (left &gt; 0) { UI.I.Toast($&quot;{4 - left} of 4 knots broken.&quot;, 2.5f); yield break; }
+            yield return GloombleGathers8();
+        }
+        // #101 (optional, walking, between corners): the Mayor [asked: in his light circle reading his speech very fast; not asked: frozen with the card] Boo: &quot;It&#x27;s a good speech.&quot;
+        //  [Pip asked] Kit carries Pip&#x27;s paper moon when Pip&#x27;s arm gets tired. Mittens walks in front, tail straight up, like a lantern of her own.
+        public IEnumerator GoodSpeech8() { App.Save.Set(&quot;c8_good_speech&quot;); yield return Talk(O8(&quot;It&#x27;s a good speech.&quot;, &quot;101&quot;)); }
+
+        // ---------------- #102-#111: Gloomble ----------------
+
+        IEnumerator GloombleGathers8()
+        {
+            SceneIn(); Step = C8Gloomble; App.Persist();
+            // #102: the keys blaze up; the dark pulls back from the whole town into the square; Gloomble, bigger than the tower ever was
+            SealKeys8(7, 1.0f); TownFreeze8(false, onlyLanternStreets: true);
+            yield return Cut(SealAt8 + new Vector3(0, 3, -14), SealAt8 + Vector3.up * 10);
+            yield return Talk(Gl8(&quot;NO. no. you can&#x27;t. if you close it, i&#x27;m alone again. down there. in the dark. by myself. forever.&quot;, &quot;103&quot;), Gl8(&quot;everyone. GOES.&quot;, &quot;104&quot;));
+            SceneOut();
+            yield return GloombleFight8();
+        }
+
+        // #105 FIGHT: GLOOMBLE. Lantern-holders stand round the square holding the edge. Friend rescues on. NEVER hit its eyes or face.
+        //  P1 THE TIDE: waves across the square (jump, or stand in a lantern circle). Paws come down where shadows are darkest; the hero&#x27;s lantern makes
+        //     those shadows SOLID (Ch6 trick; Grandma&#x27;s hook lantern works the same, #040b) so its paws hit something and it flinches.
+        //     [shadows_absorbed] Shadow Step behind it. [shadows_released] Morning Call pushes it back from the friends.
+        //  P2 THE KEEPING: arms of dark reach for Kit, then Mittens; they start to silver; break the shadow threads (lanterns light them).
+        //     When it reaches for the HERO: Boo jumps in front and wraps them in white for a second (#105b). Her glow goes thin, then comes ALL the way
+        //     back to her normal Ch7 brightness before the fight ends. She is NOT fading. Play #105b1 then.
+        //  P3 THE PROMISE: it sits in the ruins, tired. Silver knots tied all round it (Elias&#x27;s &quot;nobody leaves&quot;). Break the knots one by one;
+        //     every lantern round the square lifts as each one goes. No hitting Gloomble itself.
+        //  No losing state that punishes: if the hero is knocked down, the nearest lantern-holder helps them up and the phase resumes.
+        IEnumerator GloombleFight8() { yield break; } // TODO(build): boss framework; call BooShield8() in P2, GloombleSmall8() when P3 ends
+        public IEnumerator BooShield8()
+        {
+            BooShieldFx8(); // white wrap 1 s; glow thins; then tween back to full Ch7 glow over ~4 s
+            yield return Talk(O8(&quot;Ooh! That&#x27;s cold! And I&#x27;m already cold!&quot;, &quot;105b1&quot;)); // shaking herself like a wet dog. Never explain the cost.
+        }
+
+        public IEnumerator GloombleSmall8()
+        {
+            SceneIn(); var s = App.Save; s.Set(&quot;gloomble_beaten&quot;);
+            // #106: the shadow slides off like snow off a roof; smaller; a kitten-sized fuzzy thing on Grandma&#x27;s handprint, shivering (art portrait-gloomble-small).
+            // The pool of the last dark round it, kitchen-table wide. The SEVEN LIT KEYS hold it in their ring. It doesn&#x27;t spread or shrink.
+            GloombleBig8(false); GloombleLittle8(true); Pool8(true);
+            yield return Cut(SealAt8 + new Vector3(0, 1.4f, -2.2f), SealAt8);
+            yield return Talk(O8(&quot;It&#x27;s got a little face.&quot;, &quot;107&quot;), Gl8(&quot;...everyone goes.&quot;, &quot;108&quot;));
+            // #109: the keys won&#x27;t turn on their own. #109a: Kit reaches in; frost to the wrist; silver, still
+            yield return KitHandSilver8();
+            yield return Talk(K8(&quot;Hey... hey, I can&#x27;t...&quot;, &quot;109b&quot;));
+            yield return MittensPullsKit8(); // #109c: coat in her teeth; his hand comes out; silver fades to a cold red hand
+            yield return Talk(K8(&quot;I can&#x27;t feel my fingers.&quot;, &quot;109d&quot;), M8(&quot;You will.&quot;, &quot;109e1&quot;),
+                M8(&quot;It keeps anything living that touches it. The lanterns hold it in. They can&#x27;t make it safe to put your hand in.&quot;, &quot;109e2&quot;));
+            // #109f: Boo floats into the pool; nothing happens; she bobs. #109g: reaches for a key, hand goes through.
+            yield return BooInPool8();
+            yield return Talk(O8(&quot;Oh. Right. Hands. I keep forgetting about those.&quot;, &quot;109g&quot;));
+            // #109g1: she looks for the key&#x27;s shadow to push. There isn&#x27;t one: no light inside the pool, so no shadow. Her hand sweeps the stone, finds nothing.
+            yield return BooFindsNoShadow8();
+            // #109h: the hero looks at the pool, at Boo, at their own hands. Nobody says it. 10 seconds, no more.
+            yield return new WaitForSeconds(Hold(10f, 3f));
+            yield return Talk(E8(&quot;Oh, Gloomble. What have I done?&quot;, &quot;110&quot;)); // kneeling at the edge of the stone
+            Step = C8Choice; App.Persist(); SceneOut();
+            yield return TheChoice8();
+        }
+        // #111: no HP drama. A potion here: Mittens: &quot;It isn&#x27;t hurting you. It&#x27;s keeping you.&quot; TODO(build): hook the potion use while step == C8Choice
+        public IEnumerator PotionAtPool8() { yield return Talk(M8(&quot;It isn&#x27;t hurting you. It&#x27;s keeping you.&quot;, &quot;111&quot;)); }
+
+        // ---------------- #112-#114: the choice ----------------
+
+        IEnumerator TheChoice8()
+        {
+            int lanterns = Lanterns8(); bool enough = lanterns &gt;= LanternsNeeded8;
+            bool eternal = EternalOffered8(), eighth = Eighth8();
+            if (!enough) yield return Talk(M8(&quot;Oh, dear. We haven&#x27;t got enough light to close it all the way. We might still manage halfway.&quot;, &quot;112a&quot;));
+            if (eighth) SmallHandprintGlow8(); // #114: only now; the little thing sits between the two prints
+            while (true)
+            {
+                var opts = new System.Collections.Generic.List&lt;(string id, string label, string sub)&gt;();
+                if (enough) opts.Add((&quot;close&quot;, &quot;CLOSE THE SEAL&quot;, &quot;Turn the seven keys. It goes back to sleep, safe and lit.&quot;));
+                opts.Add((&quot;half&quot;, &quot;HALF CLOSE IT&quot;, &quot;Hold the door halfway. Mostly morning; some of the dark stays.&quot;));
+                if (eternal) opts.Add((&quot;take&quot;, &quot;TAKE THE MIDNIGHT&quot;, &quot;Keep this minute forever.&quot;));
+                if (eighth) opts.Add((&quot;hold&quot;, &quot;HOLD IT&quot;, &quot;Pick it up.&quot;));
+                string pick = null; UI.I.ChoiceWithSub(opts, id =&gt; pick = id); // TODO(build): choice UI with a plain line under each button. NO TIMER.
+                while (pick == null) yield return null;
+                if (pick == &quot;take&quot;)
+                {   // #113a-c: a plain warning, never dressed up as a power
+                    yield return Talk(M8(&quot;If you take it, nothing in Wispwood moves again. Not the town. Not Kit. Not me. Everybody stays exactly where they are, forever. That&#x27;s what it is.&quot;, &quot;113b&quot;));
+                    int c = -1; UI.I.Choice(new[] { &quot;TAKE IT ANYWAY&quot;, &quot;NO, GO BACK&quot; }, i =&gt; c = i, &quot;Wispwood stays frozen forever.&quot;);
+                    while (c &lt; 0) yield return null;
+                    if (c != 0) continue;
+                    App.Save.Set(&quot;c8_take_confirm&quot;);
+                }
+                // SAVE RULE: the last save is step C8Choice (made before #112). Nothing is saved during the sacrifice; quit mid-way = replay the choice.
+                // The ending + boo_gone are saved together only after #126 / #123E (Chapter8End.cs), so it can never repeat or be skipped.
+                yield return pick == &quot;take&quot; ? BooLastLightEternal8() : BooLastLight8(pick); // Chapter8End.cs
+                yield break;
+            }
+        }
+    }
+}
+</pre></details>
+<details><summary><b>Chapter8End.cs</b> (234 lines)</summary><pre>// STAGED FILE, NOT COMPILED (12-13). See Chapter8.cs header and PLAN.md.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// CHAPTER 8 part 4: BOO&#x27;S LAST LIGHT (#115-#126, #115E-#123E), THE ENDINGS (#127-#139), AFTER (#140-#168a), THE LAST SCENE (#169-#177),
+    /// free play and secrets. PROTECTED, word for word: #117/#118/#120 (and E), Kit&#x27;s letter #157, the cushion #163-#167, the sunrise #169-#176.
+    /// The sunrise hill is the LAST story scene of EVERY ending. Nothing after the giggle but the card and credits. No music reprise.
+    /// &lt;/summary&gt;
+    public partial class Story
+    {
+        void EndBoot8()
+        {
+            Spot.Add(&quot;Mittens&#x27; cushion&quot;, SillAt, 1.2f, () =&gt; I.StartCoroutine(I.Cushion8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step == C8LastNight &amp;&amp; !Has8(&quot;c8_cushion&quot;) &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+            // S3 (not Eternal): carve a little bell in the seal stone next to the keys, with the Moth Line hook. No light, no sound.
+            Spot.Add(&quot;Carve something for Bea&quot;, SealAt8 + new Vector3(1.2f, 0, 0), 1.2f, () =&gt; I.StartCoroutine(I.CarveBell8()),
+                () =&gt; App.Save != null &amp;&amp; App.Save.step &gt;= C8Done &amp;&amp; !Has8(&quot;ending_eternal&quot;) &amp;&amp; !Has8(&quot;c8_s3_carved&quot;) &amp;&amp; !Cutscene);
+        }
+
+        // ---------------- #115-#126: Boo&#x27;s last light (CLOSE / HALF / HOLD) ----------------
+
+        IEnumerator BooLastLight8(string pick)
+        {
+            SceneIn(); var s = App.Save;
+            // #115: the hero&#x27;s boot touches the dark and goes silver at the toe; they pull it back
+            yield return BootSilver8();
+            // #116: Boo floats down in front of them. Her usual glow, the one she came home with (FULL, not faded). She&#x27;s worked it out. She looks at Mittens.
+            yield return Cut(SealAt8 + new Vector3(0.8f, 1.2f, -1.6f), SealAt8 + Vector3.up);
+            yield return new WaitForSeconds(Hold(1.6f, 0.5f));
+            // PROTECTED. Exact words. No music under them. TODO(build): voice with care; no subtitles shortening.
+            yield return Talk(M8(&quot;If you do this, you won&#x27;t come back. Not this time.&quot;, &quot;117&quot;));
+            yield return Talk(O8(&quot;I know.&quot;, &quot;118&quot;));
+            yield return new WaitForSeconds(Hold(1.2f, 0.4f)); // #119 Kit opens his mouth, shuts it; the hero shakes their head
+            yield return Talk(H8(&quot;Bea, no...&quot;, &quot;119a&quot;));
+            yield return Talk(O8(&quot;I&#x27;m really glad I found you again.&quot;, &quot;120&quot;));
+            // #121: she wraps round the hero as a soft white OUTLINE (shoulders, arms, hands; a child&#x27;s arms round a friend from behind). Not health.
+            HeroOutline8(1f);
+            // #122: walk into the pool; the dark slides off the white. The task differs per ending. NO TIMER, NO FAIL.
+            // As they do it, the outline thins from the hands inward (outline = 1 - progress).
+            yield return HeroIntoPool8();
+            if (pick == &quot;close&quot;) yield return TurnSevenKeys8();      // #122a: 7 presses, one per key round the ring; lid of LIGHT; it sleeps like a kitten
+            else if (pick == &quot;half&quot;) yield return HoldDoorHalf8();   // #122b: hold one button until it stops halfway; it curls up just inside, peeking
+            else yield return HoldLittleThing8();                    // #122c: press to pick it up, hold while it warms; it stops shivering; &quot;...oh.&quot;
+            // #123: out of the pool as the last white is used up. It is there, and then, gently, it isn&#x27;t. A few small lights drift up and go out.
+            HeroOutline8(0f); yield return LastSparks8();
+            // #124-#125: the hero turns round. Nobody. Kit very still, Mittens very straight. Hold. NO MUSIC.
+            yield return new WaitForSeconds(Hold(5f, 2f));
+            // #126: no ringing, no thread, no echo, no glow, no light in the ruins afterwards. She is gone from Wispwood.
+            s.Set(&quot;boo_gone&quot;); s.Set(pick == &quot;close&quot; ? &quot;ending_morning&quot; : pick == &quot;half&quot; ? &quot;ending_between&quot; : &quot;ending_eighth&quot;);
+            BooSlotGone8(); Step = C8Ending; App.Persist(); // CHECKPOINT: sacrifice complete (saved once, here)
+            SceneOut();
+            if (pick == &quot;close&quot;) yield return FirstMorning8();
+            else if (pick == &quot;half&quot;) yield return SpaceBetween8();
+            else yield return EighthKey8();
+        }
+
+        // ---------------- #115E-#123E: TAKE THE MIDNIGHT (separate sequence; the outline happens ONCE) ----------------
+
+        IEnumerator BooLastLightEternal8()
+        {
+            SceneIn(); var s = App.Save;
+            // #115E: the hero reaches with their SHADOW (the Ch6 pull). absorbed: it comes easily. otherwise: it comes once, because they call it.
+            // The dark never touches their skin, so it can&#x27;t keep them; it runs into their shadow. Every lantern goes out. Every clock: 12:00. Stopped.
+            yield return ShadowTakesMidnight8(Absorbed8);
+            // #116E: the hero&#x27;s new dark reaches out on its own to keep: townsfolk silver one by one; it reaches for Kit and Mittens.
+            yield return DarkReachesFriends8();
+            yield return Talk(M8(&quot;If you do this, you won&#x27;t come back. Not this time.&quot;, &quot;117E&quot;)); // to Boo, between them and the dark
+            yield return Talk(O8(&quot;I know.&quot;, &quot;118E&quot;));
+            yield return new WaitForSeconds(Hold(1.0f, 0.4f)); // #119E she looks round at the hero, once. Not angry. Sad.
+            yield return Talk(O8(&quot;I&#x27;m really glad I found you again.&quot;, &quot;120E&quot;));
+            // #121E: she wraps KIT AND MITTENS in one white outline and carries them out: square, graveyard road, out of Wispwood
+            yield return BooCarriesFriendsOut8();
+            // #122E: at the town&#x27;s edge the outline goes out. Once. Gently. Kit on the road, holding Mittens, looks back at a silver, silent Wispwood.
+            yield return new WaitForSeconds(Hold(4f, 1.5f));
+            // #123E CHECKPOINT: the sacrifice is done (same rule as #126)
+            s.Set(&quot;boo_gone&quot;); s.Set(&quot;ending_eternal&quot;); s.Set(&quot;kit_gone&quot;); s.Set(&quot;mittens_gone&quot;); BooSlotGone8(); Step = C8Ending; App.Persist();
+            SceneOut();
+            yield return EternalNight8();
+        }
+
+        // ---------------- the endings ----------------
+
+        IEnumerator FirstMorning8()
+        {
+            SceneIn();
+            // #127: keys glow steadily, set for good; silver townsfolk unfreeze mid-step all over town, confused
+            TownFreeze8(false);
+            if (!Has8(&quot;c8_ask_mayor&quot;)) yield return Talk(Y8(&quot;...and that&#x27;s why we should all...&quot;, &quot;127&quot;)); // only if he was frozen
+            ClockRun8(true); // #128: 12:01, 12:02, they keep going
+            yield return GloombleBed8(); // #128a: under the seal, a little round bed of light; asleep in the middle, one ear twitching
+            yield return Talk(B8(&quot;There. Somebody leave a light on for the little thing.&quot;, &quot;128b1&quot;), B8(&quot;Every night. I mean it.&quot;, &quot;128b2&quot;)); // she leaves her lantern on the stone
+            // #129: dawn, the first morning with the clocks going: 6:14, then 6:15. Tower still a pile of stones.
+            yield return UI.I.Fade(1, 0.6f); DayNight.SkipTo(0.26f); ClockShow8(&quot;6:14&quot;); yield return UI.I.Fade(0, 1.0f);
+            yield return new WaitForSeconds(Hold(1.5f, 0.5f)); ClockShow8(&quot;6:15&quot;);
+            yield return Talk(B8(&quot;Quarter past six. Good grief. I&#x27;ve got bread to make.&quot;, &quot;130&quot;));
+            SceneOut(); yield return AfterStart8();
+        }
+        IEnumerator SpaceBetween8()
+        {
+            SceneIn(); TownFreeze8(false); ClockRun8(true); BlueStreets8(true);
+            // #132: the fallen face&#x27;s hands turn slowly BACKWARD one tick to 11:59, and stop
+            yield return RuinFaceBackTo1159_8();
+            yield return PeekingShape8(); // #132a: a small round shape peeks round a corner, then goes back. Not scary.
+            yield return Talk(M8(&quot;Well. It&#x27;s mostly morning.&quot;, &quot;133&quot;), K8(&quot;Mostly&#x27;s good. Mostly&#x27;s... yeah. Mostly&#x27;s good.&quot;, &quot;134&quot;));
+            SceneOut(); yield return AfterStart8();
+        }
+        IEnumerator EighthKey8()
+        {
+            SceneIn(); TownFreeze8(false); ClockRun8(true);
+            // #135: holding it, warm, asleep. The two handprints glow gold; an EIGHTH keyhole, shaped like a small hand
+            yield return EighthKeyhole8();
+            yield return SealOpensDown8(); // #135a: steps down; a door of light; a vast moonlit world, hills, far lights, a road
+            yield return Talk(V8(&quot;You don&#x27;t have to miss them alone, little bat.&quot;, &quot;135b&quot;)); // never say whose voice. #135d: Mittens&#x27; ears flat then up; Elias face in hands.
+            GloombleInHood8(true); // it opens one eye, goes back to sleep. Rides in the hood in free play.
+            SceneOut(); yield return AfterStart8();
+        }
+        IEnumerator EternalNight8()
+        {
+            SceneIn();
+            // #136: silver, still, 12:00. The hero alone on the stone. #136a: Gloomble emptied, small, harmless, wanders off free. Not destroyed.
+            yield return GloombleWandersOff8();
+            // #138 / #138a (decided 427): Elias, the only other thing moving, looks up, frightened OF somebody. Then his hand on the stone goes silver,
+            // then his arm. He watches. He doesn&#x27;t pull away. He goes still, still looking at the hero. NO WORDS.
+            yield return EliasGoesSilver8();
+            // #138b: the silver kitchen; cushion on the sill, empty, both halves; the book open at Bea&#x27;s page; the hero picks up the pen, writes nothing, puts it down
+            yield return SilverKitchen8();
+            yield return Talk(H8(&quot;Then why do I still miss her?&quot;, &quot;139&quot;));
+            // #139a: no book line on this path. Fade to black. No AFTER: straight to THE LAST SCENE.
+            yield return UI.I.Fade(1, 1.2f); SceneOut();
+            yield return LastScene8();
+        }
+
+        // ---------------- #140-#168a: AFTER ----------------
+
+        IEnumerator AfterStart8()
+        {
+            SceneIn(); Step = C8After; App.Persist();
+            // #140: that evening; Kit in his chair; Mittens alone in the middle of the cushion; Boo&#x27;s half empty
+            yield return KitchenEvening8();
+            yield return WriteInBook8(&quot;She came home. Then she saved us all.&quot;); // #141, under &quot;Bea came home.&quot;
+            yield return Talk(M8(&quot;She&#x27;s really gone this time.&quot;, &quot;142&quot;), K8(&quot;I know.&quot;, &quot;143&quot;));
+            yield return new WaitForSeconds(Hold(4f, 1.5f)); // #144: nobody tries to say anything nice
+            yield return Talk(M8(&quot;You know what she&#x27;d have said.&quot;, &quot;145&quot;), K8(&quot;Bong.&quot;, &quot;145a&quot;)); // a little laugh
+            if (Has8(&quot;c8_jar_back&quot;)) yield return PlayLessonJar8(); // #146: Ch7 #203-#210 exactly, the June line included; no reward, no power
+            else yield return HumMothSong8();                       // #146a
+            Step = C8Tuesday; App.Persist(); SceneOut();
+            UI.I.Toast(&quot;A few days later. Tuesday.&quot;, 3f);
+        }
+
+        // Tuesday on the hill: triggered like Ch7&#x27;s (read the names short), then:
+        public IEnumerator Tuesday8()
+        {
+            SceneIn();
+            yield return ReadNamesShort8(Has8(&quot;names_returned&quot;)); // #148
+            yield return Talk(H8(&quot;Beatrice Hollis. Bea. Six. Likes bells. Laughs at everything.&quot;, &quot;149a&quot;));
+            yield return new WaitForSeconds(Hold(0.8f, 0.3f));
+            yield return Talk(H8(&quot;She came home. Then she saved us all.&quot;, &quot;149b&quot;));
+            yield return JuneStone8(); // #150: JUNE, wobbly, an old man&#x27;s hand; a white flower; nobody there
+            yield return Talk(K8(&quot;He fixed it.&quot;, &quot;151&quot;), M8(&quot;Mm.&quot;, &quot;152&quot;));
+            // #153-#162: PROTECTED. Kit&#x27;s letter, exactly.
+            yield return KitTakesLetter8();
+            yield return Talk(K8(&quot;It&#x27;s morning. Sort of. It&#x27;s evening, but it&#x27;s after a morning. That counts.&quot;, &quot;154&quot;), H8(&quot;It counts.&quot;, &quot;155&quot;));
+            yield return KitOpensLetter8(); // #156: his face does three things, then he laughs out loud, surprised (art prop-kit-letter-open)
+            yield return Talk(K8(&quot;\&quot;Hey, buddy. Found a new fishing spot. Remind me to take you there when I get back. And quit growing so fast. You&#x27;re costing me a fortune in boots. Love, Dad.\&quot;&quot;, &quot;157&quot;));
+            yield return Talk(K8(&quot;BOOTS. He&#x27;s worried about BOOTS.&quot;, &quot;158&quot;)); // laughing, wiping his eyes with his sleeve
+            App.Save.Set(&quot;c8_letter_read&quot;); // #159: back in the pocket over his heart
+            yield return Talk(K8(&quot;I&#x27;m gonna find that fishing spot.&quot;, &quot;160&quot;), H8(&quot;We&#x27;ll find it.&quot;, &quot;161&quot;), K8(&quot;Hunter&#x27;s promise.&quot;, &quot;162&quot;));
+            Step = C8LastNight; App.Persist(); SceneOut();
+        }
+
+        // #163-#168: PROTECTED. The only prompt: &quot;Mittens&#x27; cushion&quot;.
+        IEnumerator Cushion8()
+        {
+            SceneIn(); App.Save.Set(&quot;c8_cushion&quot;);
+            yield return CarryCushionToCoffin8(); // #164: set it down beside the coffin; the hero gets in
+            yield return MittensComesToCushion8(); // #165: looks at the empty sill a long time; jumps down; turns round twice; curls up
+            yield return Talk(M8(&quot;Goodnight.&quot;, &quot;166&quot;), H8(&quot;Goodnight, Mittens.&quot;, &quot;167&quot;));
+            // #168: lamp out; the grandfather clock ticks, steady, like any clock. [Space Between] the ruin face through the window, still 11:59.
+            yield return LampOut8(Has8(&quot;ending_between&quot;));
+            if (Has8(&quot;ending_eighth&quot;)) yield return SeasonTwoRoad8(); // #168a: the ONLY teaser, BEFORE the hill, never after
+            SceneOut();
+            yield return LastScene8();
+        }
+
+        // ---------------- #169-#177: THE LAST SCENE (every ending; LOCKED; no words) ----------------
+
+        IEnumerator LastScene8()
+        {
+            SceneIn(); MusicStop(); // TODO(build): only wind and birds; no music cue during or after
+            yield return SunriseValley8(true); // #169: a gold valley nobody has seen; not Wispwood; a hill of long grass; sunrise
+            yield return BooOnHill8();         // #170: Boo sitting in the grass, alone, watching the sun come up. She doesn&#x27;t fade. She feels the warm. Eyes closed.
+            yield return BooToes8();           // #171
+            yield return BellBeside8();        // #172: a little brass bell
+            yield return BooPicksUpBell8();    // #173: her hand doesn&#x27;t go through. She looks at it, amazed. Picks it up.
+            yield return BooRings8();          // #174: Bong.
+            yield return BooGiggles8();        // #175: the last story moment of the whole season
+            yield return UI.I.Fade(1, 2.0f);   // #176
+            App.Save.Set(&quot;season1_done&quot;); App.Save.Set(&quot;ch8_done&quot;); Step = C8Done; App.Persist();
+            yield return Card(&quot;SEASON 1 COMPLETE&quot;, &quot;The Last Midnight&quot;, 4f, &quot;card-season-end&quot;); // #177: then credits. Nothing else, on any ending.
+            yield return Credits8();
+            SceneOut();
+        }
+
+        // ---------------- free play after the chapter ----------------
+
+        void Ch8EndLoad()
+        {
+            var s = App.Save; if (s.step &lt; C8Ending) return;
+            BooSlotGone8(); // Powers page: her name and a little bell drawing, never a lock
+            if (Has8(&quot;ending_eternal&quot;))
+            {   // Kit and Mittens gone for good in this save; no cushion, Tuesday, letter, fishing, secrets. Elias silver at the seal. Chapter select: &quot;Start this chapter again&quot;.
+                kit.gameObject.SetActive(false); mittens.gameObject.SetActive(false); TownFreeze8(true); EliasSilverProp8(true);
+                return;
+            }
+            if (s.step &gt;= C8Done) { MittensSleepsByCoffin8(); KitWhistles8(); }
+            if (Has8(&quot;ending_morning&quot;)) { ClockRun8(true); NightlyLanternOnSeal8(); TownSitsWithGloomble8(); }
+            if (Has8(&quot;ending_between&quot;)) { ClockRun8(true); BlueStreets8(true); RuinFace1159_8(); GloombleAtWindows8(); }
+            if (Has8(&quot;ending_eighth&quot;)) { ClockRun8(true); DoorInSeal8(true); GloombleInHood8(true); }
+        }
+        // First Morning: some nights somebody sits by the seal stone: Bellweather knitting; Pip telling it about the day; Crumb leaving a crust.
+        // No quest, no prompt, no real dialogue. It was never afraid of the dark; it was afraid of being alone (#048). The town remembers.
+        void TownSitsWithGloomble8() { /* TODO(build): pick one of 3 visitors on ~1 night in 3 (seeded by day count) */ }
+
+        // S1: the Mayor&#x27;s speech (not Eternal), in daylight, two lines, applause.
+        public IEnumerator Speech8() { App.Save.Set(&quot;c8_s1_speech&quot;); yield return Talk(Y8(&quot;Thank you, everybody. That&#x27;s it, that&#x27;s the speech.&quot;, &quot;s1&quot;)); }
+        // S2: Thomas&#x27;s map has a new mark (a little fish at the river bend north of the forest); a flat rock, two old lines tied to a root, one big, one small.
+        public IEnumerator Fishing8() { App.Save.Set(&quot;c8_s2_fishing&quot;); yield return Talk(K8(&quot;It&#x27;s too little.&quot;, &quot;s2&quot;)); } // then he sits on the big one
+        // S3: carve a little bell next to the seven keys. Kit watches. Mittens sits by it sometimes. A scratch, not a return.
+        IEnumerator CarveBell8() { App.Save.Set(&quot;c8_s3_carved&quot;); App.Save.Set(&quot;c8_s3_bell&quot;); App.Persist(); yield return CarveFx8(); }
+    }
+}
+</pre></details>
