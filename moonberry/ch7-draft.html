@@ -1,14 +1,19 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Moonberry Chapter 7 draft v1</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>Moonberry Chapter 7 draft v2</title>
 <style>body{font-family:-apple-system,sans-serif;background:#1e1830;color:#eee;padding:14px;max-width:760px;margin:auto;line-height:1.45}h1{font-size:22px}h2{color:#d9b3ff;margin-top:28px}h3{color:#ffd27a;font-size:15px}i{color:#8a7fb0;font-style:normal;font-size:12px}.ln b{color:#9fe0c0}.st{color:#b9b0d0;font-size:14px}.st b{color:#8a7fb0}.new{border-left:3px solid #ffd27a;padding-left:8px}button{font-size:18px;padding:14px;border-radius:10px;border:0;background:#9b3fa0;color:#fff;width:100%}textarea{position:absolute;left:-9999px}</style>
-<button onclick="navigator.clipboard.writeText(document.getElementById('t').value).then(()=>this.innerText='Copied')">Copy whole script (for GPT)</button><textarea id=t># MOONBERRY MANOR: CHAPTER 7, GRANDMA&#x27;S LAST LESSON (DRAFT v1, 12-13. NOT approved. Nothing built)
+<button onclick="navigator.clipboard.writeText(document.getElementById('t').value).then(()=>this.innerText='Copied')">Copy whole script (for GPT)</button><p class="st new">A yellow bar marks what changed from version 1.</p><textarea id=t># MOONBERRY MANOR: CHAPTER 7, GRANDMA&#x27;S LAST LESSON (DRAFT v2, 12-13: first review merged. NOT approved. Nothing built)
 Mostly night. About 65 minutes: the hill on a Tuesday (about 7 min), Grandma&#x27;s workshop (about 18 min), BEA, the world between moments (about 15 min), the reunion (about 6 min), back to the workshop and the Memory Guardian (about 12 min), Elias and the choice (about 4 min), home (about 4 min). Boss: the Memory Guardian (fight only, as DESIGN.md says).
-Heart of it: Ch5 give so others can stay. Ch6 nobody left alone in the dark. Ch7 HOPE: nobody is lost while somebody keeps saying their name. Ch8 letting go.
+Heart of it: Ch5 give so others can stay. Ch6 nobody left alone in the dark. Ch7 HOPE: even when you can&#x27;t see somebody, you can still love them. Ch8 letting go.
 THE RHYTHM TO PROTECT: Ch6 made them enjoy the friends they still have. Ch7 starts the same way, an ordinary adventure with Kit and Mittens, Grandma&#x27;s secret workshop, lots to find. Then, with no warning at all, the player IS Boo. Then the joy of having her back. Then Grandma&#x27;s last lesson.
 Rules: the switch to Boo is a SURPRISE (nothing before #070 hints she is coming back). Boo does NOT meet or find Grandma between moments. No foreshadowing of another sacrifice anywhere in Ch7: she came back because she missed her friends, nothing else. THOMAS IS NOT COMING HOME. Grandma is MISSING, present tense from Mittens. Elias is never fought. The shadow thing (Gloomble) is not named; it whispers once. Every clock in town still says 11:59.
 VOICES: talk like people, not like a book. Kit casual, teasing, short. Mittens dry, a little motherly. Hero warm, plain. Boo silly, literal, makes up rules, says &quot;bong&quot;. Grandma gentle, a lesson in every line, &quot;little bat&quot;. Elias gentle, tired, sure he is right. The Memory Guardian ALL CAPS, slow.
-Cite any number to change it. Open questions are numbered 401 and up at the bottom.
+A yellow bar marks what changed from v1. Cite any number to change it. Open questions are numbered 401 and up at the bottom.
 
 ## FOR THE REVIEWER (read first)
+ROUND 1 REVIEW (12-13): taken as written: the theme change (#000 heart line, HOW IT WORKS), Mittens&#x27; first &quot;Bea&quot; ONLY at #238, Grandma&#x27;s lesson made conversational (#203-#210), Kit&#x27;s unopened letter (#058a-#058d, #197), all dialogue tweaks (#034 #040 #065 #120 #122 #159 #159a #159c #169 #195 #196 #218 #224), echoes = memories of Boo with her name the strongest (#080), Mittens gets a full spoken line instead of the player&#x27;s name (#116), no Thomas mechanism (#159a), the shadow&#x27;s whisper on BOTH paths now (#212, #222a), lots more optional Boo fun (BOO IS BACK, #146f-#146p). Answers: 401 June revealed here (the Elias path learns it in Ch8), 402 Moth Line yes, 403 clock tick kept with a long quiet first (#239a), 404 &quot;Bea&quot; only at #238, 405 Kit&#x27;s question kept, 406 rewards OK, balance in playtesting.
+Checked against the game code, and NOT changed:
+- #088: the built Ch5 line is &quot;Yes. Her name IS Bea. We called her Boo.&quot; (MorningAfter.cs, present tense on purpose because Boo&#x27;s fate was the open question). So the echo is exact as written.
+- #104a / S3: in the built Ch5 the attic drawing is Bea&#x27;s own (&quot;a child&#x27;s drawing of a bell, signed with a wobbly B&quot;), flag c5_s1, and the hero put it in GRANDMA&#x27;S book (not the Tuesday book). v1 wrongly called it the hero&#x27;s drawing at #016; fixed (removed there). In the between it&#x27;s her MEMORY of the drawing.
+- #206: Grandma&#x27;s recording now never sounds like goodbye. The jar is just the last of her LESSON ROOMS (&quot;Lesson six, the last one&quot;), and she ends with &quot;Save me one&quot;, someone who expects to be back.
 This is the FIRST draft of Chapter 7. It must agree with the built game (Chapters 1 to 5) and the locked Chapter 6 script. GPT only sees this page, so here is what it can&#x27;t know:
 CANON RULES THE GAME ALREADY LOCKS (from the story bible, built chapters 1-5, and Ch6 final):
 - Grandma and Thomas are MISSING; nobody says dead. Mittens uses the PRESENT tense for Grandma (&quot;Grandma puts&quot;, not &quot;used to put&quot;). Thomas is NOT coming home (Ch5 letter: he gave the tower all his time). Nobody may hint he could come back the way Boo does.
@@ -37,12 +42,13 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 - **Grandma** (voice, letters, recordings, pages): gentle sayings with a lesson, &quot;little bat&quot;.
 - **The Keeper / The Giant / Clockkeeper / Memory Guardian**: ALL CAPS, short, slow.
 
-## HOW IT WORKS (said in the game only through #121-#124 and #174-#178)
-- When Boo rang the Hour Bell from the inside, the ringing CARRIED her light into the world between moments: the little gap between one tick and the next. Things that fall in there aren&#x27;t gone. They&#x27;re just between.
-- Nobody can go in after them. The only way back is a thread: people remembering you, out loud. Every time someone says your name, it lights the way a little.
+## HOW IT WORKS (said in the game only through Boo&#x27;s part, #151 and #159a)
+- When Boo rang the Hour Bell from the inside, the ringing CARRIED her light into the world between moments: the little gap between one tick and the next. She was LOST SOMEWHERE, not gone. That is the only reason she can come back.
+- Nobody can go in after her. What guides her is her friends&#x27; memories of her: things they said to her and about her. Her NAME is the strongest of them.
 - Elias&#x27;s silver light does the opposite: it&#x27;s forgetting. In the between it lies around like fog. Inside it, Boo starts to forget her own name.
-- She found her way home because nobody forgot her: the hero, Kit, the town, the hill, Mittens. Her fear was being forgotten (DESIGN.md); it&#x27;s what saves her: she wasn&#x27;t.
-- She&#x27;s fainter now (less light, smaller glow). Nobody worries about it in Ch7. It&#x27;s a joke at most (#106).
+- She finds her way home because nobody forgot her. Her fear was being forgotten (DESIGN.md); she wasn&#x27;t.
+- THIS IS NOT A RULE THAT BRINGS PEOPLE BACK. Remembering guided one lost girl home from one particular place. It can&#x27;t bring back someone who has gone on (Ch8), and it doesn&#x27;t bring back Thomas (#159a). The chapter&#x27;s lesson is the gentler one: even when you can&#x27;t see somebody, you can still love them (Grandma, #205-#205b).
+- She&#x27;s fainter now (less light, smaller glow). Nobody worries about it in Ch7.
 
 ## WHAT CARRIES OVER (check sheet, all four Ch5 x Ch6 combinations)
 - Ch5 path A (kit_saved): 5 keys in hand after Ch6, Elias wears the fifth on his wrist. Ch7 adds ONE: 6 in hand + Elias&#x27;s. Path B (key_secured): 6 in hand after Ch6. Ch7 adds ONE: all 7. Elias&#x27;s key is won back in Ch8 on path A.
@@ -73,7 +79,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #013b Kit | [kit_wary] Just... don&#x27;t let it eat the snacks.
 #014 STAGE | The hero sits on the grass and opens the Tuesday book. Kit sits beside them with the bag. Mittens sits a little apart, the way she does.
 #015 GAMEPLAY | READ THE NAMES. The hero turns the pages one by one (player taps to turn). Each page, a name is read out in the hero&#x27;s voice and a ghost on the hill brightens a little. [names_returned: Jasper, Nell and Otto each hear their own name and do a small happy thing: a fiddle note, a splash sound, a smell of bread.] Six or seven pages, not more.
-#016 STAGE | The last page with writing on it. A wobbly bell drawing beside it [c5 S1: the hero&#x27;s own drawing of a bell, signed B, tucked in the page].
+#016 STAGE | The last page with writing on it.
 #017 Hero | Beatrice Hollis. Bea. Six. Likes bells. Laughs at everything.
 #018 STAGE | A pause. Kit looks at the bag. Nobody says anything else. The hero closes the book. (Keep it short. Not a sad scene: it&#x27;s just what you do on Tuesdays now.)
 #019 Kit | She&#x27;d have eaten all of these. And then said she didn&#x27;t.
@@ -93,7 +99,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #031 STAGE | The hero moves the chair. Under the rug: a trapdoor, with a little bat carved in it, wing pointing down. No keyhole. No handle.
 #032 Mittens | Oh. There it is. I wondered when the keys would find it.
 #033 Kit | You KNEW about this?
-#034 Mittens | Grandma&#x27;s workshop. She made me promise not to show anyone until the keys did.
+#034 Mittens | Grandma&#x27;s workshop. I promised I wouldn&#x27;t show you until the keys found it.
 #035 Kit | How many more secret rooms are there?
 #036 Mittens | Under this house? I&#x27;ve lost count.
 #037 GAMEPLAY | Grandma&#x27;s lesson: the STONE KNOCK (Ch1, Attack next to it). The hero knocks on the bat. The trapdoor swings down. A spiral stair. Little moth lamps along the wall wake up one by one as they go down. [moth_charm: real moths come too.]
@@ -101,14 +107,14 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 ### II-A: The workbench hall
 #038 STAGE | A long low room under the whole manor, warm and cluttered. Workbenches, tools, jars of glowing things, clockwork moths on strings, a kettle with legs, half-finished gadgets, a patched armchair, chalkboards covered in Grandma&#x27;s handwriting. It smells of tea and oil. It should feel like Grandma&#x27;s mind, not a dungeon.
 #039 Hero | She never told me about any of this.
-#040 Mittens | She was going to. When you were bigger.
+#040 Mittens | Oh, she was going to. When you were a little bigger.
 #041 Kit | (picking up a clockwork moth; it flaps) Hey. Hey, it likes me.
 #042 Mittens | Don&#x27;t wind that one. It bites.
 #043 STAGE | It bites him. Lightly.
 #044 Kit | It BIT me.
 #045 Mittens | I did say.
 #046 GAMEPLAY | Explore. Things to find on the benches (all optional, each a small reward): Grandma&#x27;s moonberry tea tin (healing drink), a jar of moth dust (for Madame Tatter), and a board of GRANDMA&#x27;S BLUEPRINTS: cloak, shoes, charm, each labelled &quot;For my little bat, when you&#x27;re bigger&quot;. (They unlock the LEGENDARY gear tier at Madame Tatter&#x27;s after the chapter. Tatter: &quot;Oh, I know this handwriting.&quot;)
-#047 STAGE | A chalkboard at the end of the hall, in Grandma&#x27;s hand: THE LESSON ROOMS. A drawing of five doors. Under it: &quot;Don&#x27;t skip any. I&#x27;ll know.&quot;
+#047 STAGE | A chalkboard at the end of the hall, in Grandma&#x27;s hand: THE LESSON ROOMS. A drawing of five doors, and a sixth, smaller, at the very end, behind a round door. Under it: &quot;Don&#x27;t skip any. I&#x27;ll know.&quot;
 #048 Kit | She&#x27;ll know?
 #049 Mittens | She always knows.
 
@@ -130,6 +136,10 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #056 STAGE | Inside: Thomas&#x27;s hunter&#x27;s map, Wispwood and everything round it, X marks in his hand, notes in the margins in Grandma&#x27;s.
 #057 Kit | That&#x27;s Dad&#x27;s map. I asked him where it went once. He said somewhere safe.
 #058 Mittens | It was. He always left things here.
+#058a STAGE | When Kit lifts the map out, an envelope slides out from behind it. Sealed. One word on the front in Thomas&#x27;s writing: KIT.
+#058b STAGE | Kit looks at it for a long moment. He doesn&#x27;t open it. He puts it inside his dad&#x27;s coat, in the pocket over his heart.
+#058c Kit | ...Later.
+#058d NOTE | Nobody pushes him. Nobody mentions it again until #197. What&#x27;s in it is NOT decided (see 409). It must never hint Thomas is coming home.
 #059 Kit | (reading the margins) She wrote on it. &quot;Hook here.&quot; &quot;Knock here.&quot; &quot;Thomas, this one is a trick, don&#x27;t bother.&quot; (a small laugh) She kept it.
 #060 GAMEPLAY | Treasure.Unlock(): &quot;Thomas&#x27;s hunter&#x27;s map, kept safe by Grandma all these years.&quot; [Easy mode, Kit already gave the player the map: the case holds GRANDMA&#x27;S COPY of it, covered in her notes. Kit #057 becomes &quot;That&#x27;s Dad&#x27;s map. She copied the whole thing.&quot; and her margin marks are added to the player&#x27;s map.]
 #061 Kit | Hunter&#x27;s promise. We find every X on this.
@@ -138,7 +148,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 ### II-D: The barred door
 #063 STAGE | The end of the workshop. A big round door of dark wood and brass, Grandma&#x27;s bat carved in the middle. It doesn&#x27;t move. Something on the other side is HUMMING, slow and deep, like a very large kettle just before it boils.
 #064 Kit | What&#x27;s in there?
-#065 Mittens | The Guardian. Grandma made it, to look after her things. (a pause) It&#x27;s never hummed like that before.
+#065 Mittens | That&#x27;s the Guardian. Grandma made it to look after her things. (a pause) Hm. It&#x27;s never made that noise before.
 #066 GAMEPLAY | The door is barred from the INSIDE. Knock, fog, leap, hook, listen: nothing works. [shadows_absorbed: Shadow Step can&#x27;t find a shadow on the other side. shadows_released: Morning Call shows only the bar&#x27;s outline, across the inside of the door.] Let the player try. It isn&#x27;t meant to open tonight.
 #067 Kit | Who bars a door from the inside and then leaves?
 #068 Mittens | Grandma.
@@ -158,7 +168,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #078 Boo | Rule two... I&#x27;ll think of rule two later.
 #078a STAGE | A title, small, in the corner, after she has moved for the first time: THE WORLD BETWEEN MOMENTS.
 #079 GAMEPLAY | BOO PLAYS LIKE THIS. She floats (up and down too), goes through walls, stones and hedges, and glows. She can&#x27;t touch anything and can&#x27;t fight. Her one button: BONG. Bong rings out round her: it wakes up ECHOES nearby (voices left in this place), and for a moment it pushes the silver fog back.
-#080 GAMEPLAY | THE THREAD. Somewhere in every area there&#x27;s an ECHO: someone in Wispwood saying her name. Bong near it and it plays, in their real voice, and a thin GOLD THREAD lights from it to the next part of the way. Follow the thread.
+#080 GAMEPLAY | THE THREAD. Somewhere in every area there&#x27;s an ECHO: a MEMORY of her, something one of her friends said to her or about her. Bong near it and it plays, in their real voice, and a thin GOLD THREAD lights from it to the next part of the way. Echoes with her NAME in them are the strongest: brighter thread, and they push the fog back further. Follow the thread.
 #081 GAMEPLAY | THE SILVER FOG. Elias&#x27;s forgetting lies about in patches. Inside it, Boo&#x27;s light dims, and her name over her head starts to lose letters: BEA, BE_, B__. Out of it, or near an echo, the letters come back. If they all go, she drifts back to the last echo (no &quot;game over&quot;, ever). It&#x27;s not a monster, and it never chases her. It&#x27;s just a place where nobody remembers.
 
 ### III-A: The ringing (the top of the fallen tower, stopped mid-fall)
@@ -190,7 +200,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #102 Boo | I WOULD have!
 #103 STAGE | She floats straight into the crack. A moment. She floats back out.
 #104 Boo | It IS full of spiders. Ghost spiders. ...They were very polite.
-#104a GAMEPLAY | Optional: the crack goes on, to a little hollow where her bell drawing from the attic hangs in the air [c5 S1]. &quot;I drew that!&quot; It counts as a secret (S3).
+#104a GAMEPLAY | Optional: the crack goes on, to a little hollow where the MEMORY of her bell drawing hangs in the air [c5_s1: the drawing the hero found in the attic and put in Grandma&#x27;s book]. Boo: &quot;I drew that! A long, long time ago!&quot; It counts as a secret (S3).
 
 ### III-D: The manor between
 #105 GAMEPLAY | Grandma&#x27;s manor, pale and white. Doors in the wrong places, stairs that go sideways, the coffin standing on its end. Easy to get lost; the thread is thin here. Two last echoes, both Mittens.
@@ -208,14 +218,14 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #113 STAGE | Boo throws herself at Mittens and goes straight through her. Mittens&#x27; fur stands up all over.
 #114 Mittens | Cold. Very cold. (a pause) ...Do it again.
 #115 STAGE | She does it again.
-#116 Mittens | Go and wake [Name]. Before I do something embarrassing.
-#116a NOTE | Mittens never says &quot;little bat&quot; (that&#x27;s Grandma&#x27;s, and Elias&#x27;s). She uses the player&#x27;s name on screen, never voiced.
+#116 Mittens | Go and wake up the vampire in the coffin. Before I do something embarrassing.
+#116a NOTE | Mittens never says &quot;little bat&quot; (that&#x27;s Grandma&#x27;s, and Elias&#x27;s), and nobody voices the player&#x27;s name.
 #117 GAMEPLAY | Still Boo. Float to the coffin. Bong.
 #118 STAGE | The coffin lid creaks open. The hero sits up, half asleep, and sees her.
 #119 Hero | ...Bea?
-#120 Boo | Hi! I got lost. But I&#x27;m very good at being found.
+#120 Boo | HI! I got lost. Really, really lost. But I found you!
 #121 Hero | How did you...
-#122 Boo | Everybody kept saying my name. It was very loud.
+#122 Boo | I kept hearing everybody say my name. You were all REALLY loud.
 #123 STAGE | The hero reaches out to hug her and falls halfway out of the coffin, straight through her. Boo laughs so hard she goes upside down. The hero is laughing too. (Let this run. It&#x27;s the happiest moment in the chapter.)
 #124 Hero | You came back.
 #125 Boo | I missed you. And Kit. And Mittens. Mostly Mittens. Don&#x27;t tell Mittens.
@@ -247,6 +257,18 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #146c Madame Tatter | My cousins said a little light came home last night, dear. I said, moths will say anything. (looks at Boo) Well. Not this time.
 #146d Pip | Boo! (then, very serious) I said bye. I&#x27;m taking it back.
 #146e Boo | You&#x27;re allowed.
+### BOO IS BACK (optional, as much as the player wants; she&#x27;s here because she wanted to come home, so let her just BE here)
+#146f NOTE | None of this is needed to finish the chapter. It&#x27;s the fun of having her back. More can come in free play.
+#146g Mayor | (to Boo, flustered, hat in both hands) Welcome back. Officially. Is that... is a ghost official? I&#x27;ll check.
+#146h Old Ratwick | You again. If you&#x27;re buying, welcome. (looks at her) ...You can&#x27;t buy. Welcome anyway.
+#146i Mrs. Wren | [met, not bitten, or bitten and sorry] Oh, look at you, dear. Mind the sun.
+#146j Boo | I always mind the sun. The sun never minds me.
+#146k STAGE | Madame Tatter&#x27;s shop: Tatter holds up a tiny scarf, sighs, and puts it down. Boo: &quot;I still look lovely just as I am?&quot; Tatter: &quot;Even more so, dear.&quot; (Ch5 callback.)
+#146l STAGE | [shadows_released] Boo meets the brown rabbit. It isn&#x27;t scared of her at all. She is a little scared of it. (&quot;It&#x27;s looking at me.&quot; &quot;It&#x27;s a rabbit.&quot; &quot;It&#x27;s looking at me LIKE a rabbit.&quot;) [shadows_absorbed] Boo curls up next to the grey rabbit under the table and glows, very softly. It sleeps better.
+#146m STAGE | In the workshop, Boo sits in the kettle with legs. Boo: &quot;I&#x27;m tea.&quot; Mittens: &quot;You&#x27;re not tea.&quot; Boo: &quot;I was soup once.&quot; Mittens: &quot;We&#x27;ve been over this.&quot;
+#146n STAGE | Mittens&#x27; bowl, the manor kitchen. Boo floats down into it. Mittens just looks at her. Boo floats back out without a word. Mittens: &quot;Thank you.&quot; (No other words. Her favourite kind of argument.)
+#146o GAMEPLAY | NEW HELPER MOVE, BOO!: she pops up out of the floor in front of small enemies and shouts &quot;BOO!&quot; They jump and run for a few seconds. (&quot;Baa. I mean, boo.&quot; is allowed as a rare variant.) Her glow rescue works as before. Her old upgrade ranks are back.
+#146p GAMEPLAY | Ordinary moments in free play: Boo floats ahead into dark places and reports back (&quot;Spiders. Polite ones.&quot;), counts the fireflies wrong on purpose, says &quot;bong&quot; at every clock in town, and argues with Mittens about whose sill it is.
 #147 STAGE | The workshop. Down the spiral stair, all four of them. Boo goes first. Of course she does.
 #148 Boo | Ooh. OOH. Mrs. Moonberry has a kettle with LEGS.
 #149 Mittens | Don&#x27;t wind the moths.
@@ -261,10 +283,10 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #156 STAGE | Kit is quiet for a moment, looking at the board.
 #157 Kit | Was there anybody else in there?
 #158 Boo | No. Just me. And the voices.
-#159 Kit | Right. (a pause) Dad&#x27;s not like that, is he.
-#159a Mittens | No, Kit. Your dad gave the tower all his time. Bea&#x27;s light only went somewhere for a while.
-#159b NOTE | First time Mittens says &quot;Bea&quot; in the whole game (see 404). Said simply, in passing, while answering Kit. Nobody remarks on it, except Boo&#x27;s glow brightens a little.
-#159c Kit | Yeah. I know. Just checking.
+#159 Kit | So... Dad wouldn&#x27;t be in there, then?
+#159a Mittens | No, Kit. What happened to your father was different. The bell just carried her somewhere else.
+#159b NOTE | Mittens still says &quot;her&quot; here, never &quot;Bea&quot;: her first &quot;Bea&quot; is saved for #238 (decided 404). Nothing here explains how Thomas&#x27;s ticking worked (Ch6 rule).
+#159c Kit | Yeah. I thought so.
 #159d STAGE | Boo floats down and sits on the bench next to him.
 #159e Boo | I&#x27;m still good at sitting.
 #159f Kit | ...Yeah. You are.
@@ -281,14 +303,15 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 
 ## THE MEMORY GUARDIAN (Grandma&#x27;s vault, 8 min)
 #168 STAGE | A round vault under the garden, roots in the ceiling, shelves all the way round full of glass jars, each with a little glowing memory moving inside like a moth. In the middle, the MEMORY GUARDIAN: as tall as the greenhouse, built by Grandma out of brass and old furniture and things she loved: a wardrobe for a body, glass jar lights down its chest, long arms made of a coat stand and an umbrella, her garden gloves for hands, a lampshade hat. It&#x27;s gentle-looking. Something is wrong with it: cold SILVER light leaks out between its brass plates, the same silver as Elias&#x27;s lantern.
-#169 Mittens | Grandma built it to keep her memories safe. So nobody could make her forget them.
-#170 Kit | Nobody like who? (beat) Oh.
+#169 Mittens | Grandma built it to keep her memories safe. She didn&#x27;t want anyone taking them.
+#170 Kit | Anyone like who? (beat) Oh.
 #171 STAGE | The Guardian lifts its head. Its jar lights flicker silver.
 #172 Memory Guardian | WHO... ARE... YOU?
 #173 Hero | It&#x27;s me. Her little bat.
 #174 Memory Guardian | I... DON&#x27;T... REMEMBER... YOU.
 #175 Mittens | That&#x27;s not Grandma&#x27;s light in it. That&#x27;s his.
 #176 GAMEPLAY | FIGHT (fight only). Friend rescues on; all four friends help (Kit: traps and sling. Mittens: distracts. Boo: glows).
+#176 NOTE | Boo is in this fight properly: her glow shows the weak jar, her BOO! scatters the little silver moths it sends, and she can float INTO its chest in phase 3 to light up the knot.
 #176a GAMEPLAY | Phase 1, FORGETTING: it sweeps the floor with its coat-stand arm (jump it) and its umbrella (it opens: a shield, then a spin). When it splashes silver, whoever it touches FORGETS one power for a few seconds (that button goes grey: FORGOTTEN). A friend shouts the power&#x27;s name and it comes back early (&quot;Bat Leap!&quot; from Kit, &quot;Fog! Go on.&quot; from Mittens, &quot;Bong!&quot; from Boo for Listen). Boo&#x27;s glow shows which jar on its chest has the most silver in it: hit that one.
 #176b GAMEPLAY | Phase 2, GRANDMA&#x27;S MEMORIES: it pulls memories out of its jars and they float round the vault as big golden pictures (the hero small at Grandma&#x27;s table; a summer at the manor; Grandma reading on the hill; Thomas and Kit, little, at the workbench). DON&#x27;T hit the golden ones. Only cut the silver threads tying them down. Each cut thread frees a memory, and it flies back into its jar, gold again.
 #176c GAMEPLAY | Phase 3: one silver knot in the middle of its chest. Break it.
@@ -302,21 +325,23 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #183a Hero | [key_secured] Seven. That&#x27;s all of them.
 #183b Kit | [key_secured] ...Huh. I thought that&#x27;d feel bigger.
 #184 STAGE | The hero picks up the jar and reads the label.
-#185 Hero | &quot;My last lesson. For my little bat. Play it with everyone you love in the room. And if Elias comes, let him listen too.&quot;
+#185 Hero | &quot;Lesson six, the last one. For my little bat. Play it with everyone you love in the room. And if Elias comes, let him listen too.&quot;
 
 ## ELIAS AND THE LAST LESSON (the vault, 4 min)
 #186 STAGE | The silver light by the stair. ELIAS, lantern in hand, as always. [kit_saved: the fifth key on its chain at his wrist.] He&#x27;s come to see why his light went out. Then he sees Boo, and stops.
 #187 Elias | ...You came back.
 #188 Boo | You&#x27;re the sad man with the light.
 #189 Elias | Nobody comes back.
-#190 Boo | Everybody kept saying my name. It was very loud.
+#190 Boo | I kept hearing everybody say my name. They were REALLY loud.
 #191 STAGE | Elias looks at her for a long time. He doesn&#x27;t come closer.
 #192 Mittens | She did, Elias. She came back.
 #193 STAGE | He looks at the jar in the hero&#x27;s hands. He knows the handwriting.
-#194 Elias | That&#x27;s hers. (quietly) Her last lesson.
-#195 Elias | Listen to me, little bat. Once you&#x27;ve played it, it&#x27;s played. No more letters down here. No more lessons. Not one more word.
-#196 Elias | But if you never play it, she always has one more thing to tell you. Give it to me. I&#x27;ll keep it safe. I keep everything safe.
-#197 Kit | (quietly) ...I saved Bea&#x27;s name for something special. I kind of get it.
+#194 Elias | That&#x27;s hers. (quietly) The last of her lessons.
+#195 Elias | Wait, little bat. Think about it. Once you listen to that... that&#x27;s it. There isn&#x27;t another one.
+#196 Elias | But if you leave it closed, she&#x27;s still got something to tell you. I could keep it safe for you.
+#197 Kit | (quietly, a hand on his coat pocket) I still have one of Dad&#x27;s letters I haven&#x27;t opened.
+#197a STAGE | A pause.
+#197b Kit | I dunno. I sort of like knowing there&#x27;s another one.
 #198 Boo | I want to hear Mrs. Moonberry.
 #199 Mittens | (to the hero, not to Elias) It&#x27;s your lesson.
 #200 CHOICE | PLAY IT TOGETHER (Grandma&#x27;s instructions) / GIVE IT TO ELIAS (keep it unheard).
@@ -325,29 +350,33 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 ### A: Play it together (flag lesson_heard; Day Walker step)
 #201 Hero | She said you should listen too. Stay.
 #202 STAGE | Elias doesn&#x27;t leave. He sets his lantern on a shelf, very carefully, and stands a little apart. Kit sits on the Guardian&#x27;s knee. Boo on the hero&#x27;s shoulder. Mittens in front, very straight. The hero opens the jar.
-#203 Grandma | Little bat. If you&#x27;re hearing this, you found my workshop, and the Guardian let you in. Good. It was always fond of you.
-#204 Grandma | This is my last lesson, and it&#x27;s the hardest one, so sit down. Is Mittens sitting? Good.
-#205 Grandma | Remembering hurts. Elias is right about that. But the hurt is only love with nowhere to go. Don&#x27;t be afraid of it. Give it somewhere to go. Say their names. Set a place at the table. Read to them on Tuesdays.
-#206 Grandma | Elias. If you&#x27;re there. Her name is June. You used to say it a hundred times a day. Say it once for me. It won&#x27;t break you.
+#203 Grandma | Little bat. If you&#x27;re hearing this, you got all the way to lesson six, and the Guardian let you in. Good. It was always fond of you.
+#204 Grandma | Is Mittens sitting? Good. This one isn&#x27;t about knocking, or leaping. It&#x27;s about missing people.
+#205 Grandma | You know, little bat, sometimes I miss people so much that I don&#x27;t quite know what to do with myself.
+#205a Grandma | So I make a little extra tea. Or I tell Mittens a story about them. Sometimes I even laugh.
+#205b Grandma | Missing somebody doesn&#x27;t mean you have to stop being happy. Remember that, won&#x27;t you?
+#206 Grandma | Elias. If you&#x27;re listening. Her name is June. You used to say it a hundred times a day. Say it once for me. It won&#x27;t hurt as much as you think.
+#206a NOTE | June is Elias&#x27;s daughter (the small stone on the hill). Nothing links her to Boo. On the Elias path nobody hears this; that path learns her name in Ch8.
 #207 STAGE | Elias doesn&#x27;t move. His lips move. Nobody hears it. The silver lantern on the shelf flickers, and for a moment it&#x27;s almost gold.
-#208 Grandma | And little bat. I never got to sing you the end of the moth and the moon. Here it is.
+#208 Grandma | And little bat. I never did sing you the end of the moth and the moon. Here it is.
 #209 Grandma | (sung, soft, a few lines) The moth flies up to the moon every night, and never gets there. And every night the moon lights her way home anyway.
-#210 Grandma | That&#x27;s the ending. That&#x27;s the whole lesson. Now go and have a biscuit.
+#210 Grandma | That&#x27;s the ending. Now go and have a biscuit. Save me one.
 #211 STAGE | The jar&#x27;s light goes out, gently. Nobody moves.
-#212 STAGE | Elias picks his lantern back up. At the edge of its light, a little darker than the dark, something WHISPERS, very soft, the voice from the forest: &quot;Everyone goes.&quot; He holds the lantern closer.
+#212 STAGE | Elias picks his lantern back up. At the edge of its light, a little darker than the dark, something WHISPERS, very soft, the voice from the forest: &quot;Everyone goes.&quot; He holds the lantern closer. (The whisper is on BOTH paths, see #222a.)
 #213 Elias | ...Thank you. For letting me hear her.
 #214 Elias | I can&#x27;t. Not yet. (He goes back up the stair. The silver goes with him.)
 #215 Boo | (small) He said her name. I saw.
 #216 GAMEPLAY | REWARD: THE MOTH AND THE MOON (the ending). The hero can sing it. In a fight (once per fight): frightened and lost creatures stop and calm, friends get a little light back (heal), and nobody can FORGET a power for a while. Outside fights: it opens Grandma&#x27;s moon-locks (little bat-and-moon locks on chests and doors round Wispwood for the free-play map hunt). Balance against Still Minute in playtesting so the kind choice is never the weaker reward.
 ### B: Give it to Elias (flag elias_offer_taken; Night Walker step)
 #217 STAGE | The hero holds out the jar. Elias takes it in both hands, like something that might spill.
-#218 Elias | Thank you. She&#x27;ll always have one more thing to tell you now. (He means it. He&#x27;s happy.)
+#218 Elias | There. She&#x27;s still got one more thing to tell you. (He means it. He&#x27;s happy.)
 #219 Elias | Here. A little more time. It&#x27;s all I&#x27;ve ever wanted to give anyone.
 #220 STAGE | He touches the hero&#x27;s shoulder. Cold silver runs down their arm and into their shadow, and stays.
 #221 GAMEPLAY | REWARD: STILL MINUTE. In a fight (once per fight): everything except the hero and friends stops for a few seconds, enemies, arrows, falling things. Outside fights (short cooldown): hold a moving thing still (a gear, a swinging log, water). Silver, cold, strong. Never hurts the hero.
 #222 STAGE | Elias goes up the stair with the jar. The silver goes with him.
+#222a STAGE | At the edge of his lantern light as he goes, the same soft whisper from the forest: &quot;Keep it.&quot; Nobody but the player hears it.
 #223 Boo | (very small) I wanted to hear Mrs. Moonberry.
-#224 Kit | We&#x27;ll get it back. (to the hero, not angry) He makes people forget stuff. You know that, right?
+#224 Kit | We&#x27;ll get it back. (not angry, worried) I mean... he&#x27;s not going to make us forget her, is he?
 #225 Mittens | ...It&#x27;s done. Come on.
 #225a STAGE | kit_wary is set on this path too (if it wasn&#x27;t already). Small lines later, never a sulk.
 ### Common
@@ -367,6 +396,7 @@ CHARACTER VOICES (copied from the built game&#x27;s story bible):
 #237 STAGE | Lamp out. Moonlight through the window on the sill. The hero goes to the coffin.
 #238 Mittens | (very quietly, eyes shut) Goodnight, Bea.
 #239 STAGE | Boo opens one eye. Mittens doesn&#x27;t. Boo glows a little brighter, and goes to sleep.
+#239a STAGE | Hold here. Several seconds of nothing but the quiet house, moonlight, Boo and Mittens asleep on the sill. Let the player enjoy it.
 #240 STAGE | The house is dark and still. Grandma&#x27;s grandfather clock, stopped at 11:59 since Ch1, goes TICK. Once. Then nothing. Mittens&#x27; ear twitches. (See 403.)
 #241 STAGE | END CARD: CHAPTER 7 COMPLETE: GRANDMA&#x27;S LAST LESSON. NEXT: CHAPTER 8, THE LAST MIDNIGHT.
 
@@ -386,7 +416,7 @@ S3, Boo&#x27;s drawing (Act III, #104a): in the hollow behind the spider crack, 
 Ch7 is the HOPE chapter. Act I and II are an ordinary, cosy adventure (Grandma&#x27;s workshop should be a delight to poke around in). Act III is the surprise: quiet, strange, a little lonely, never frightening, and it gets warmer with every echo. The reunion is pure joy: let it run, don&#x27;t cut it short. Act IV has one quiet moment (#156-#159f) and the lesson. Sad moments: #018, #156-#159a, #211, #223. Never two in a row.
 
 ## SAVE FLAGS (new)
-c7_tuesday, c7_workshop, c7_map (Treasure.Unlock), c7_mothline, boo_home (boo_lost stays set; boo_home means she&#x27;s back), c7_guardian, lesson_heard OR elias_offer_taken, power_moonsong OR power_stillminute, kit_wary (offer path, if not set already), c7_s1_nook, c7_s2_marks, c7_s3_drawing, c7_tick.
+c7_tuesday, c7_workshop, c7_map (Treasure.Unlock), c7_kit_letter, c7_mothline, boo_home (boo_lost stays set; boo_home means she&#x27;s back), c7_guardian, lesson_heard OR elias_offer_taken, power_moonsong OR power_stillminute, kit_wary (offer path, if not set already), c7_s1_nook, c7_s2_marks, c7_s3_drawing, c7_tick.
 
 ## KEPT OUT ON PURPOSE
 - Any hint before #070 that Boo is coming back. #017 (reading her page) is what you do on Tuesdays, nothing more.
@@ -394,29 +424,35 @@ c7_tuesday, c7_workshop, c7_map (Treasure.Unlock), c7_mothline, boo_home (boo_lo
 - Any hint that Boo will have to leave again. Her fainter glow is never worried about.
 - Thomas coming back, or &quot;could Dad come back too&quot; being left open: Mittens answers it, kindly, no (#159a).
 - Fighting Elias. He talks, and he leaves.
+- Remembering as a rule that brings people back. It guided Boo home from being lost; that&#x27;s all.
 - Naming the shadow thing. It whispers once (#212). Ch8 names it.
 - Saying Boo is Elias&#x27;s daughter. She isn&#x27;t.
 
+## DECIDED (review, 12-13)
+401 June, revealed here on the Grandma path; the Elias path learns it in Ch8. 402 Moth Line yes. 403 Clock tick kept, after a long peaceful hold. 404 Mittens says &quot;Bea&quot; ONLY at #238. 405 Kit&#x27;s question kept. 406 Rewards OK, balance in playtesting.
+PROTECT: the bedtime-to-Boo surprise, &quot;Rule one. Don&#x27;t be scared.&quot; / &quot;Rule two...&quot;, the name losing letters in the fog, &quot;That&#x27;s my PAGE... On a TUESDAY.&quot;, the reunion (#110-#116, incl. &quot;Cold. Very cold.&quot; / &quot;...Do it again.&quot;), &quot;Goodnight, Bea.&quot;, the shared cushion (#229, exactly as written).
+ABOVE ALL: Ch7 is not a set-up for Ch8. Children should believe they&#x27;ve got their friend back, and enjoy having her around.
+
 ## OPEN QUESTIONS (Andrew)
-401 Elias&#x27;s daughter&#x27;s NAME: Grandma says it in the recording (#206), on the Grandma path only. My pick: say it in Ch7, name &quot;June&quot; (short, a kid can say it, nobody else in Wispwood has it). Or hold it for Ch8 and Grandma says &quot;your girl&quot; instead.
-402 Grandma&#x27;s MOTH LINE (hook and swing) found in the workshop (#050e), both paths: it opens Whisper Cave&#x27;s bonus ledge and the Hook X&#x27;s on Thomas&#x27;s map. My pick: yes, the map hunt needs it.
-403 The grandfather clock ticks ONCE at the very end (#240) as the hook into &quot;The Last Midnight&quot;. My pick: yes. Or end on Mittens&#x27; &quot;Goodnight, Bea.&quot; with no hook.
-404 Mittens says &quot;Bea&quot; for the first time in the game: once at #159a (in passing, to Kit) and once at #238 (&quot;Goodnight, Bea.&quot;). My pick: both. Or save it all for #238.
-405 Kit asks if his dad could come back like Boo did (#157-#159c), Mittens says no. My pick: keep it, it&#x27;s what a kid would ask and Ch6 locked that Thomas isn&#x27;t coming home. Or cut it to keep Act IV all happy.
-406 The two rewards: THE MOTH AND THE MOON (sing it, Grandma path) vs STILL MINUTE (stop time, Elias path). OK as written?
+409 Kit&#x27;s unopened letter from his dad (#058a): what&#x27;s in it, and does he ever open it? My pick: decide in Ch8; he opens it at the very end, after it&#x27;s all over, and it&#x27;s something small and ordinary (a fishing joke, &quot;proud of you, buddy&quot;). Never a hint that Thomas comes home.
 
 ## ART AND VOICES NEEDED
-Portraits: the Memory Guardian; the Ch7 title card (Grandma&#x27;s workshop, lamplit). Models: the trapdoor + spiral stair, the workbench hall (benches, jars, kettle with legs, clockwork moths, chalkboards), five lesson rooms with training dummies in Grandma&#x27;s hats, Thomas&#x27;s map case, the round barred door, the vault of memory jars, the Memory Guardian (wardrobe body, coat-stand and umbrella arms, garden gloves, lampshade hat, jar lights), the world between moments (frozen tower stones, pale white Wispwood, silver fog, gold threads), Kit&#x27;s bedroom window.
+Portraits: the Memory Guardian; the Ch7 title card (Grandma&#x27;s workshop, lamplit). Models: the trapdoor + spiral stair, the workbench hall (benches, jars, kettle with legs, clockwork moths, chalkboards), five lesson rooms with training dummies in Grandma&#x27;s hats, Thomas&#x27;s map case, the round barred door, the vault of memory jars, the Memory Guardian (wardrobe body, coat-stand and umbrella arms, garden gloves, lampshade hat, jar lights), the world between moments (frozen tower stones, pale white Wispwood, silver fog, gold threads), Kit&#x27;s bedroom window, Thomas&#x27;s envelope.
 Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Echo lines REUSE the real recorded clips from Ch5/Ch6 (#084, #088, #090, #090a, #091, #101, #106, #107), so the voices are exactly what the player heard then. New: the Memory Guardian (deep, slow, kind once it remembers), Grandma&#x27;s last recording and her few sung lines (#203-#210), the jar line #052.
 </textarea>
-<h1>MOONBERRY MANOR: CHAPTER 7, GRANDMA&#x27;S LAST LESSON (DRAFT v1, 12-13. NOT approved. Nothing built)</h1>
+<h1>MOONBERRY MANOR: CHAPTER 7, GRANDMA&#x27;S LAST LESSON (DRAFT v2, 12-13: first review merged. NOT approved. Nothing built)</h1>
 <p class="st">Mostly night. About 65 minutes: the hill on a Tuesday (about 7 min), Grandma&#x27;s workshop (about 18 min), BEA, the world between moments (about 15 min), the reunion (about 6 min), back to the workshop and the Memory Guardian (about 12 min), Elias and the choice (about 4 min), home (about 4 min). Boss: the Memory Guardian (fight only, as DESIGN.md says).</p>
-<p class="st">Heart of it: Ch5 give so others can stay. Ch6 nobody left alone in the dark. Ch7 HOPE: nobody is lost while somebody keeps saying their name. Ch8 letting go.</p>
+<p class="st new">Heart of it: Ch5 give so others can stay. Ch6 nobody left alone in the dark. Ch7 HOPE: even when you can&#x27;t see somebody, you can still love them. Ch8 letting go.</p>
 <p class="st">THE RHYTHM TO PROTECT: Ch6 made them enjoy the friends they still have. Ch7 starts the same way, an ordinary adventure with Kit and Mittens, Grandma&#x27;s secret workshop, lots to find. Then, with no warning at all, the player IS Boo. Then the joy of having her back. Then Grandma&#x27;s last lesson.</p>
 <p class="st">Rules: the switch to Boo is a SURPRISE (nothing before #070 hints she is coming back). Boo does NOT meet or find Grandma between moments. No foreshadowing of another sacrifice anywhere in Ch7: she came back because she missed her friends, nothing else. THOMAS IS NOT COMING HOME. Grandma is MISSING, present tense from Mittens. Elias is never fought. The shadow thing (Gloomble) is not named; it whispers once. Every clock in town still says 11:59.</p>
 <p class="st">VOICES: talk like people, not like a book. Kit casual, teasing, short. Mittens dry, a little motherly. Hero warm, plain. Boo silly, literal, makes up rules, says &quot;bong&quot;. Grandma gentle, a lesson in every line, &quot;little bat&quot;. Elias gentle, tired, sure he is right. The Memory Guardian ALL CAPS, slow.</p>
-<p class="st">Cite any number to change it. Open questions are numbered 401 and up at the bottom.</p>
+<p class="st new">A yellow bar marks what changed from v1. Cite any number to change it. Open questions are numbered 401 and up at the bottom.</p>
 <h2>FOR THE REVIEWER (read first)</h2>
+<p class="st new">ROUND 1 REVIEW (12-13): taken as written: the theme change (#000 heart line, HOW IT WORKS), Mittens&#x27; first &quot;Bea&quot; ONLY at #238, Grandma&#x27;s lesson made conversational (#203-#210), Kit&#x27;s unopened letter (#058a-#058d, #197), all dialogue tweaks (#034 #040 #065 #120 #122 #159 #159a #159c #169 #195 #196 #218 #224), echoes = memories of Boo with her name the strongest (#080), Mittens gets a full spoken line instead of the player&#x27;s name (#116), no Thomas mechanism (#159a), the shadow&#x27;s whisper on BOTH paths now (#212, #222a), lots more optional Boo fun (BOO IS BACK, #146f-#146p). Answers: 401 June revealed here (the Elias path learns it in Ch8), 402 Moth Line yes, 403 clock tick kept with a long quiet first (#239a), 404 &quot;Bea&quot; only at #238, 405 Kit&#x27;s question kept, 406 rewards OK, balance in playtesting.</p>
+<p class="st new">Checked against the game code, and NOT changed:</p>
+<p class="st new">- #088: the built Ch5 line is &quot;Yes. Her name IS Bea. We called her Boo.&quot; (MorningAfter.cs, present tense on purpose because Boo&#x27;s fate was the open question). So the echo is exact as written.</p>
+<p class="st new">- #104a / S3: in the built Ch5 the attic drawing is Bea&#x27;s own (&quot;a child&#x27;s drawing of a bell, signed with a wobbly B&quot;), flag c5_s1, and the hero put it in GRANDMA&#x27;S book (not the Tuesday book). v1 wrongly called it the hero&#x27;s drawing at #016; fixed (removed there). In the between it&#x27;s her MEMORY of the drawing.</p>
+<p class="st new">- #206: Grandma&#x27;s recording now never sounds like goodbye. The jar is just the last of her LESSON ROOMS (&quot;Lesson six, the last one&quot;), and she ends with &quot;Save me one&quot;, someone who expects to be back.</p>
 <p class="st">This is the FIRST draft of Chapter 7. It must agree with the built game (Chapters 1 to 5) and the locked Chapter 6 script. GPT only sees this page, so here is what it can&#x27;t know:</p>
 <p class="st">CANON RULES THE GAME ALREADY LOCKS (from the story bible, built chapters 1-5, and Ch6 final):</p>
 <p class="st">- Grandma and Thomas are MISSING; nobody says dead. Mittens uses the PRESENT tense for Grandma (&quot;Grandma puts&quot;, not &quot;used to put&quot;). Thomas is NOT coming home (Ch5 letter: he gave the tower all his time). Nobody may hint he could come back the way Boo does.</p>
@@ -444,12 +480,13 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st">- **Mrs. Bellweather**: brisk, warm, teasing. **Madame Tatter**: fussy-sweet, &quot;dear&quot;, moth cousins. **Pip**: small, plain.</p>
 <p class="st">- **Grandma** (voice, letters, recordings, pages): gentle sayings with a lesson, &quot;little bat&quot;.</p>
 <p class="st">- **The Keeper / The Giant / Clockkeeper / Memory Guardian**: ALL CAPS, short, slow.</p>
-<h2>HOW IT WORKS (said in the game only through #121-#124 and #174-#178)</h2>
-<p class="st">- When Boo rang the Hour Bell from the inside, the ringing CARRIED her light into the world between moments: the little gap between one tick and the next. Things that fall in there aren&#x27;t gone. They&#x27;re just between.</p>
-<p class="st">- Nobody can go in after them. The only way back is a thread: people remembering you, out loud. Every time someone says your name, it lights the way a little.</p>
+<h2>HOW IT WORKS (said in the game only through Boo&#x27;s part, #151 and #159a)</h2>
+<p class="st new">- When Boo rang the Hour Bell from the inside, the ringing CARRIED her light into the world between moments: the little gap between one tick and the next. She was LOST SOMEWHERE, not gone. That is the only reason she can come back.</p>
+<p class="st new">- Nobody can go in after her. What guides her is her friends&#x27; memories of her: things they said to her and about her. Her NAME is the strongest of them.</p>
 <p class="st">- Elias&#x27;s silver light does the opposite: it&#x27;s forgetting. In the between it lies around like fog. Inside it, Boo starts to forget her own name.</p>
-<p class="st">- She found her way home because nobody forgot her: the hero, Kit, the town, the hill, Mittens. Her fear was being forgotten (DESIGN.md); it&#x27;s what saves her: she wasn&#x27;t.</p>
-<p class="st">- She&#x27;s fainter now (less light, smaller glow). Nobody worries about it in Ch7. It&#x27;s a joke at most (#106).</p>
+<p class="st new">- She finds her way home because nobody forgot her. Her fear was being forgotten (DESIGN.md); she wasn&#x27;t.</p>
+<p class="st new">- THIS IS NOT A RULE THAT BRINGS PEOPLE BACK. Remembering guided one lost girl home from one particular place. It can&#x27;t bring back someone who has gone on (Ch8), and it doesn&#x27;t bring back Thomas (#159a). The chapter&#x27;s lesson is the gentler one: even when you can&#x27;t see somebody, you can still love them (Grandma, #205-#205b).</p>
+<p class="st new">- She&#x27;s fainter now (less light, smaller glow). Nobody worries about it in Ch7.</p>
 <h2>WHAT CARRIES OVER (check sheet, all four Ch5 x Ch6 combinations)</h2>
 <p class="st">- Ch5 path A (kit_saved): 5 keys in hand after Ch6, Elias wears the fifth on his wrist. Ch7 adds ONE: 6 in hand + Elias&#x27;s. Path B (key_secured): 6 in hand after Ch6. Ch7 adds ONE: all 7. Elias&#x27;s key is won back in Ch8 on path A.</p>
 <p class="st">- Ch5 path B: Kit&#x27;s sling. Ch7 starts some days after Ch6: the sling is OFF (#009b), his arm a bit stiff. kit_trust_down was cleared at the blind in Ch6; it stays cleared.</p>
@@ -478,7 +515,7 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#013b</i> <b>Kit</b> [kit_wary] Just... don&#x27;t let it eat the snacks.</p>
 <p class="st"><i>#014</i> <b>STAGE</b> The hero sits on the grass and opens the Tuesday book. Kit sits beside them with the bag. Mittens sits a little apart, the way she does.</p>
 <p class="st"><i>#015</i> <b>GAMEPLAY</b> READ THE NAMES. The hero turns the pages one by one (player taps to turn). Each page, a name is read out in the hero&#x27;s voice and a ghost on the hill brightens a little. [names_returned: Jasper, Nell and Otto each hear their own name and do a small happy thing: a fiddle note, a splash sound, a smell of bread.] Six or seven pages, not more.</p>
-<p class="st"><i>#016</i> <b>STAGE</b> The last page with writing on it. A wobbly bell drawing beside it [c5 S1: the hero&#x27;s own drawing of a bell, signed B, tucked in the page].</p>
+<p class="st new"><i>#016</i> <b>STAGE</b> The last page with writing on it.</p>
 <p class="ln"><i>#017</i> <b>Hero</b> Beatrice Hollis. Bea. Six. Likes bells. Laughs at everything.</p>
 <p class="st"><i>#018</i> <b>STAGE</b> A pause. Kit looks at the bag. Nobody says anything else. The hero closes the book. (Keep it short. Not a sad scene: it&#x27;s just what you do on Tuesdays now.)</p>
 <p class="ln"><i>#019</i> <b>Kit</b> She&#x27;d have eaten all of these. And then said she didn&#x27;t.</p>
@@ -497,21 +534,21 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st"><i>#031</i> <b>STAGE</b> The hero moves the chair. Under the rug: a trapdoor, with a little bat carved in it, wing pointing down. No keyhole. No handle.</p>
 <p class="ln"><i>#032</i> <b>Mittens</b> Oh. There it is. I wondered when the keys would find it.</p>
 <p class="ln"><i>#033</i> <b>Kit</b> You KNEW about this?</p>
-<p class="ln"><i>#034</i> <b>Mittens</b> Grandma&#x27;s workshop. She made me promise not to show anyone until the keys did.</p>
+<p class="ln new"><i>#034</i> <b>Mittens</b> Grandma&#x27;s workshop. I promised I wouldn&#x27;t show you until the keys found it.</p>
 <p class="ln"><i>#035</i> <b>Kit</b> How many more secret rooms are there?</p>
 <p class="ln"><i>#036</i> <b>Mittens</b> Under this house? I&#x27;ve lost count.</p>
 <p class="st"><i>#037</i> <b>GAMEPLAY</b> Grandma&#x27;s lesson: the STONE KNOCK (Ch1, Attack next to it). The hero knocks on the bat. The trapdoor swings down. A spiral stair. Little moth lamps along the wall wake up one by one as they go down. [moth_charm: real moths come too.]</p>
 <h3>II-A: The workbench hall</h3>
 <p class="st"><i>#038</i> <b>STAGE</b> A long low room under the whole manor, warm and cluttered. Workbenches, tools, jars of glowing things, clockwork moths on strings, a kettle with legs, half-finished gadgets, a patched armchair, chalkboards covered in Grandma&#x27;s handwriting. It smells of tea and oil. It should feel like Grandma&#x27;s mind, not a dungeon.</p>
 <p class="ln"><i>#039</i> <b>Hero</b> She never told me about any of this.</p>
-<p class="ln"><i>#040</i> <b>Mittens</b> She was going to. When you were bigger.</p>
+<p class="ln new"><i>#040</i> <b>Mittens</b> Oh, she was going to. When you were a little bigger.</p>
 <p class="ln"><i>#041</i> <b>Kit</b> (picking up a clockwork moth; it flaps) Hey. Hey, it likes me.</p>
 <p class="ln"><i>#042</i> <b>Mittens</b> Don&#x27;t wind that one. It bites.</p>
 <p class="st"><i>#043</i> <b>STAGE</b> It bites him. Lightly.</p>
 <p class="ln"><i>#044</i> <b>Kit</b> It BIT me.</p>
 <p class="ln"><i>#045</i> <b>Mittens</b> I did say.</p>
 <p class="st"><i>#046</i> <b>GAMEPLAY</b> Explore. Things to find on the benches (all optional, each a small reward): Grandma&#x27;s moonberry tea tin (healing drink), a jar of moth dust (for Madame Tatter), and a board of GRANDMA&#x27;S BLUEPRINTS: cloak, shoes, charm, each labelled &quot;For my little bat, when you&#x27;re bigger&quot;. (They unlock the LEGENDARY gear tier at Madame Tatter&#x27;s after the chapter. Tatter: &quot;Oh, I know this handwriting.&quot;)</p>
-<p class="st"><i>#047</i> <b>STAGE</b> A chalkboard at the end of the hall, in Grandma&#x27;s hand: THE LESSON ROOMS. A drawing of five doors. Under it: &quot;Don&#x27;t skip any. I&#x27;ll know.&quot;</p>
+<p class="st new"><i>#047</i> <b>STAGE</b> A chalkboard at the end of the hall, in Grandma&#x27;s hand: THE LESSON ROOMS. A drawing of five doors, and a sixth, smaller, at the very end, behind a round door. Under it: &quot;Don&#x27;t skip any. I&#x27;ll know.&quot;</p>
 <p class="ln"><i>#048</i> <b>Kit</b> She&#x27;ll know?</p>
 <p class="ln"><i>#049</i> <b>Mittens</b> She always knows.</p>
 <h3>II-B: The lesson rooms (Grandma&#x27;s practice course, one trick each, never twice the same)</h3>
@@ -531,6 +568,10 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st"><i>#056</i> <b>STAGE</b> Inside: Thomas&#x27;s hunter&#x27;s map, Wispwood and everything round it, X marks in his hand, notes in the margins in Grandma&#x27;s.</p>
 <p class="ln"><i>#057</i> <b>Kit</b> That&#x27;s Dad&#x27;s map. I asked him where it went once. He said somewhere safe.</p>
 <p class="ln"><i>#058</i> <b>Mittens</b> It was. He always left things here.</p>
+<p class="st new"><i>#058a</i> <b>STAGE</b> When Kit lifts the map out, an envelope slides out from behind it. Sealed. One word on the front in Thomas&#x27;s writing: KIT.</p>
+<p class="st new"><i>#058b</i> <b>STAGE</b> Kit looks at it for a long moment. He doesn&#x27;t open it. He puts it inside his dad&#x27;s coat, in the pocket over his heart.</p>
+<p class="ln new"><i>#058c</i> <b>Kit</b> ...Later.</p>
+<p class="st new"><i>#058d</i> <b>NOTE</b> Nobody pushes him. Nobody mentions it again until #197. What&#x27;s in it is NOT decided (see 409). It must never hint Thomas is coming home.</p>
 <p class="ln"><i>#059</i> <b>Kit</b> (reading the margins) She wrote on it. &quot;Hook here.&quot; &quot;Knock here.&quot; &quot;Thomas, this one is a trick, don&#x27;t bother.&quot; (a small laugh) She kept it.</p>
 <p class="st"><i>#060</i> <b>GAMEPLAY</b> Treasure.Unlock(): &quot;Thomas&#x27;s hunter&#x27;s map, kept safe by Grandma all these years.&quot; [Easy mode, Kit already gave the player the map: the case holds GRANDMA&#x27;S COPY of it, covered in her notes. Kit #057 becomes &quot;That&#x27;s Dad&#x27;s map. She copied the whole thing.&quot; and her margin marks are added to the player&#x27;s map.]</p>
 <p class="ln"><i>#061</i> <b>Kit</b> Hunter&#x27;s promise. We find every X on this.</p>
@@ -538,7 +579,7 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <h3>II-D: The barred door</h3>
 <p class="st"><i>#063</i> <b>STAGE</b> The end of the workshop. A big round door of dark wood and brass, Grandma&#x27;s bat carved in the middle. It doesn&#x27;t move. Something on the other side is HUMMING, slow and deep, like a very large kettle just before it boils.</p>
 <p class="ln"><i>#064</i> <b>Kit</b> What&#x27;s in there?</p>
-<p class="ln"><i>#065</i> <b>Mittens</b> The Guardian. Grandma made it, to look after her things. (a pause) It&#x27;s never hummed like that before.</p>
+<p class="ln new"><i>#065</i> <b>Mittens</b> That&#x27;s the Guardian. Grandma made it to look after her things. (a pause) Hm. It&#x27;s never made that noise before.</p>
 <p class="st"><i>#066</i> <b>GAMEPLAY</b> The door is barred from the INSIDE. Knock, fog, leap, hook, listen: nothing works. [shadows_absorbed: Shadow Step can&#x27;t find a shadow on the other side. shadows_released: Morning Call shows only the bar&#x27;s outline, across the inside of the door.] Let the player try. It isn&#x27;t meant to open tonight.</p>
 <p class="ln"><i>#067</i> <b>Kit</b> Who bars a door from the inside and then leaves?</p>
 <p class="ln"><i>#068</i> <b>Mittens</b> Grandma.</p>
@@ -557,7 +598,7 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#078</i> <b>Boo</b> Rule two... I&#x27;ll think of rule two later.</p>
 <p class="st"><i>#078a</i> <b>STAGE</b> A title, small, in the corner, after she has moved for the first time: THE WORLD BETWEEN MOMENTS.</p>
 <p class="st"><i>#079</i> <b>GAMEPLAY</b> BOO PLAYS LIKE THIS. She floats (up and down too), goes through walls, stones and hedges, and glows. She can&#x27;t touch anything and can&#x27;t fight. Her one button: BONG. Bong rings out round her: it wakes up ECHOES nearby (voices left in this place), and for a moment it pushes the silver fog back.</p>
-<p class="st"><i>#080</i> <b>GAMEPLAY</b> THE THREAD. Somewhere in every area there&#x27;s an ECHO: someone in Wispwood saying her name. Bong near it and it plays, in their real voice, and a thin GOLD THREAD lights from it to the next part of the way. Follow the thread.</p>
+<p class="st new"><i>#080</i> <b>GAMEPLAY</b> THE THREAD. Somewhere in every area there&#x27;s an ECHO: a MEMORY of her, something one of her friends said to her or about her. Bong near it and it plays, in their real voice, and a thin GOLD THREAD lights from it to the next part of the way. Echoes with her NAME in them are the strongest: brighter thread, and they push the fog back further. Follow the thread.</p>
 <p class="st"><i>#081</i> <b>GAMEPLAY</b> THE SILVER FOG. Elias&#x27;s forgetting lies about in patches. Inside it, Boo&#x27;s light dims, and her name over her head starts to lose letters: BEA, BE_, B__. Out of it, or near an echo, the letters come back. If they all go, she drifts back to the last echo (no &quot;game over&quot;, ever). It&#x27;s not a monster, and it never chases her. It&#x27;s just a place where nobody remembers.</p>
 <h3>III-A: The ringing (the top of the fallen tower, stopped mid-fall)</h3>
 <p class="st"><i>#082</i> <b>GAMEPLAY</b> Float down through the hanging stones and pieces of clockwork, the frozen bell room, big silver beams, cogs stopped mid-turn. Gentle puzzle: some stones hang in fog; go round them, or through the ones that aren&#x27;t.</p>
@@ -586,7 +627,7 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#102</i> <b>Boo</b> I WOULD have!</p>
 <p class="st"><i>#103</i> <b>STAGE</b> She floats straight into the crack. A moment. She floats back out.</p>
 <p class="ln"><i>#104</i> <b>Boo</b> It IS full of spiders. Ghost spiders. ...They were very polite.</p>
-<p class="st"><i>#104a</i> <b>GAMEPLAY</b> Optional: the crack goes on, to a little hollow where her bell drawing from the attic hangs in the air [c5 S1]. &quot;I drew that!&quot; It counts as a secret (S3).</p>
+<p class="st new"><i>#104a</i> <b>GAMEPLAY</b> Optional: the crack goes on, to a little hollow where the MEMORY of her bell drawing hangs in the air [c5_s1: the drawing the hero found in the attic and put in Grandma&#x27;s book]. Boo: &quot;I drew that! A long, long time ago!&quot; It counts as a secret (S3).</p>
 <h3>III-D: The manor between</h3>
 <p class="st"><i>#105</i> <b>GAMEPLAY</b> Grandma&#x27;s manor, pale and white. Doors in the wrong places, stairs that go sideways, the coffin standing on its end. Easy to get lost; the thread is thin here. Two last echoes, both Mittens.</p>
 <p class="ln"><i>#106</i> <b>Mittens</b> (echo, Ch5 #200) There&#x27;s room for both.</p>
@@ -602,14 +643,14 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st"><i>#113</i> <b>STAGE</b> Boo throws herself at Mittens and goes straight through her. Mittens&#x27; fur stands up all over.</p>
 <p class="ln"><i>#114</i> <b>Mittens</b> Cold. Very cold. (a pause) ...Do it again.</p>
 <p class="st"><i>#115</i> <b>STAGE</b> She does it again.</p>
-<p class="ln"><i>#116</i> <b>Mittens</b> Go and wake [Name]. Before I do something embarrassing.</p>
-<p class="st"><i>#116a</i> <b>NOTE</b> Mittens never says &quot;little bat&quot; (that&#x27;s Grandma&#x27;s, and Elias&#x27;s). She uses the player&#x27;s name on screen, never voiced.</p>
+<p class="ln new"><i>#116</i> <b>Mittens</b> Go and wake up the vampire in the coffin. Before I do something embarrassing.</p>
+<p class="st new"><i>#116a</i> <b>NOTE</b> Mittens never says &quot;little bat&quot; (that&#x27;s Grandma&#x27;s, and Elias&#x27;s), and nobody voices the player&#x27;s name.</p>
 <p class="st"><i>#117</i> <b>GAMEPLAY</b> Still Boo. Float to the coffin. Bong.</p>
 <p class="st"><i>#118</i> <b>STAGE</b> The coffin lid creaks open. The hero sits up, half asleep, and sees her.</p>
 <p class="ln"><i>#119</i> <b>Hero</b> ...Bea?</p>
-<p class="ln"><i>#120</i> <b>Boo</b> Hi! I got lost. But I&#x27;m very good at being found.</p>
+<p class="ln new"><i>#120</i> <b>Boo</b> HI! I got lost. Really, really lost. But I found you!</p>
 <p class="ln"><i>#121</i> <b>Hero</b> How did you...</p>
-<p class="ln"><i>#122</i> <b>Boo</b> Everybody kept saying my name. It was very loud.</p>
+<p class="ln new"><i>#122</i> <b>Boo</b> I kept hearing everybody say my name. You were all REALLY loud.</p>
 <p class="st"><i>#123</i> <b>STAGE</b> The hero reaches out to hug her and falls halfway out of the coffin, straight through her. Boo laughs so hard she goes upside down. The hero is laughing too. (Let this run. It&#x27;s the happiest moment in the chapter.)</p>
 <p class="ln"><i>#124</i> <b>Hero</b> You came back.</p>
 <p class="ln"><i>#125</i> <b>Boo</b> I missed you. And Kit. And Mittens. Mostly Mittens. Don&#x27;t tell Mittens.</p>
@@ -640,6 +681,18 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#146c</i> <b>Madame Tatter</b> My cousins said a little light came home last night, dear. I said, moths will say anything. (looks at Boo) Well. Not this time.</p>
 <p class="ln"><i>#146d</i> <b>Pip</b> Boo! (then, very serious) I said bye. I&#x27;m taking it back.</p>
 <p class="ln"><i>#146e</i> <b>Boo</b> You&#x27;re allowed.</p>
+<h3>BOO IS BACK (optional, as much as the player wants; she&#x27;s here because she wanted to come home, so let her just BE here)</h3>
+<p class="st new"><i>#146f</i> <b>NOTE</b> None of this is needed to finish the chapter. It&#x27;s the fun of having her back. More can come in free play.</p>
+<p class="ln new"><i>#146g</i> <b>Mayor</b> (to Boo, flustered, hat in both hands) Welcome back. Officially. Is that... is a ghost official? I&#x27;ll check.</p>
+<p class="ln new"><i>#146h</i> <b>Old Ratwick</b> You again. If you&#x27;re buying, welcome. (looks at her) ...You can&#x27;t buy. Welcome anyway.</p>
+<p class="ln new"><i>#146i</i> <b>Mrs. Wren</b> [met, not bitten, or bitten and sorry] Oh, look at you, dear. Mind the sun.</p>
+<p class="ln new"><i>#146j</i> <b>Boo</b> I always mind the sun. The sun never minds me.</p>
+<p class="st new"><i>#146k</i> <b>STAGE</b> Madame Tatter&#x27;s shop: Tatter holds up a tiny scarf, sighs, and puts it down. Boo: &quot;I still look lovely just as I am?&quot; Tatter: &quot;Even more so, dear.&quot; (Ch5 callback.)</p>
+<p class="st new"><i>#146l</i> <b>STAGE</b> [shadows_released] Boo meets the brown rabbit. It isn&#x27;t scared of her at all. She is a little scared of it. (&quot;It&#x27;s looking at me.&quot; &quot;It&#x27;s a rabbit.&quot; &quot;It&#x27;s looking at me LIKE a rabbit.&quot;) [shadows_absorbed] Boo curls up next to the grey rabbit under the table and glows, very softly. It sleeps better.</p>
+<p class="st new"><i>#146m</i> <b>STAGE</b> In the workshop, Boo sits in the kettle with legs. Boo: &quot;I&#x27;m tea.&quot; Mittens: &quot;You&#x27;re not tea.&quot; Boo: &quot;I was soup once.&quot; Mittens: &quot;We&#x27;ve been over this.&quot;</p>
+<p class="st new"><i>#146n</i> <b>STAGE</b> Mittens&#x27; bowl, the manor kitchen. Boo floats down into it. Mittens just looks at her. Boo floats back out without a word. Mittens: &quot;Thank you.&quot; (No other words. Her favourite kind of argument.)</p>
+<p class="st new"><i>#146o</i> <b>GAMEPLAY</b> NEW HELPER MOVE, BOO!: she pops up out of the floor in front of small enemies and shouts &quot;BOO!&quot; They jump and run for a few seconds. (&quot;Baa. I mean, boo.&quot; is allowed as a rare variant.) Her glow rescue works as before. Her old upgrade ranks are back.</p>
+<p class="st new"><i>#146p</i> <b>GAMEPLAY</b> Ordinary moments in free play: Boo floats ahead into dark places and reports back (&quot;Spiders. Polite ones.&quot;), counts the fireflies wrong on purpose, says &quot;bong&quot; at every clock in town, and argues with Mittens about whose sill it is.</p>
 <p class="st"><i>#147</i> <b>STAGE</b> The workshop. Down the spiral stair, all four of them. Boo goes first. Of course she does.</p>
 <p class="ln"><i>#148</i> <b>Boo</b> Ooh. OOH. Mrs. Moonberry has a kettle with LEGS.</p>
 <p class="ln"><i>#149</i> <b>Mittens</b> Don&#x27;t wind the moths.</p>
@@ -653,10 +706,10 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st"><i>#156</i> <b>STAGE</b> Kit is quiet for a moment, looking at the board.</p>
 <p class="ln"><i>#157</i> <b>Kit</b> Was there anybody else in there?</p>
 <p class="ln"><i>#158</i> <b>Boo</b> No. Just me. And the voices.</p>
-<p class="ln"><i>#159</i> <b>Kit</b> Right. (a pause) Dad&#x27;s not like that, is he.</p>
-<p class="ln"><i>#159a</i> <b>Mittens</b> No, Kit. Your dad gave the tower all his time. Bea&#x27;s light only went somewhere for a while.</p>
-<p class="st"><i>#159b</i> <b>NOTE</b> First time Mittens says &quot;Bea&quot; in the whole game (see 404). Said simply, in passing, while answering Kit. Nobody remarks on it, except Boo&#x27;s glow brightens a little.</p>
-<p class="ln"><i>#159c</i> <b>Kit</b> Yeah. I know. Just checking.</p>
+<p class="ln new"><i>#159</i> <b>Kit</b> So... Dad wouldn&#x27;t be in there, then?</p>
+<p class="ln new"><i>#159a</i> <b>Mittens</b> No, Kit. What happened to your father was different. The bell just carried her somewhere else.</p>
+<p class="st new"><i>#159b</i> <b>NOTE</b> Mittens still says &quot;her&quot; here, never &quot;Bea&quot;: her first &quot;Bea&quot; is saved for #238 (decided 404). Nothing here explains how Thomas&#x27;s ticking worked (Ch6 rule).</p>
+<p class="ln new"><i>#159c</i> <b>Kit</b> Yeah. I thought so.</p>
 <p class="st"><i>#159d</i> <b>STAGE</b> Boo floats down and sits on the bench next to him.</p>
 <p class="ln"><i>#159e</i> <b>Boo</b> I&#x27;m still good at sitting.</p>
 <p class="ln"><i>#159f</i> <b>Kit</b> ...Yeah. You are.</p>
@@ -671,14 +724,15 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#167</i> <b>Boo</b> I&#x27;m VERY useful now.</p>
 <h2>THE MEMORY GUARDIAN (Grandma&#x27;s vault, 8 min)</h2>
 <p class="st"><i>#168</i> <b>STAGE</b> A round vault under the garden, roots in the ceiling, shelves all the way round full of glass jars, each with a little glowing memory moving inside like a moth. In the middle, the MEMORY GUARDIAN: as tall as the greenhouse, built by Grandma out of brass and old furniture and things she loved: a wardrobe for a body, glass jar lights down its chest, long arms made of a coat stand and an umbrella, her garden gloves for hands, a lampshade hat. It&#x27;s gentle-looking. Something is wrong with it: cold SILVER light leaks out between its brass plates, the same silver as Elias&#x27;s lantern.</p>
-<p class="ln"><i>#169</i> <b>Mittens</b> Grandma built it to keep her memories safe. So nobody could make her forget them.</p>
-<p class="ln"><i>#170</i> <b>Kit</b> Nobody like who? (beat) Oh.</p>
+<p class="ln new"><i>#169</i> <b>Mittens</b> Grandma built it to keep her memories safe. She didn&#x27;t want anyone taking them.</p>
+<p class="ln new"><i>#170</i> <b>Kit</b> Anyone like who? (beat) Oh.</p>
 <p class="st"><i>#171</i> <b>STAGE</b> The Guardian lifts its head. Its jar lights flicker silver.</p>
 <p class="ln"><i>#172</i> <b>Memory Guardian</b> WHO... ARE... YOU?</p>
 <p class="ln"><i>#173</i> <b>Hero</b> It&#x27;s me. Her little bat.</p>
 <p class="ln"><i>#174</i> <b>Memory Guardian</b> I... DON&#x27;T... REMEMBER... YOU.</p>
 <p class="ln"><i>#175</i> <b>Mittens</b> That&#x27;s not Grandma&#x27;s light in it. That&#x27;s his.</p>
 <p class="st"><i>#176</i> <b>GAMEPLAY</b> FIGHT (fight only). Friend rescues on; all four friends help (Kit: traps and sling. Mittens: distracts. Boo: glows).</p>
+<p class="st new"><i>#176</i> <b>NOTE</b> Boo is in this fight properly: her glow shows the weak jar, her BOO! scatters the little silver moths it sends, and she can float INTO its chest in phase 3 to light up the knot.</p>
 <p class="st"><i>#176a</i> <b>GAMEPLAY</b> Phase 1, FORGETTING: it sweeps the floor with its coat-stand arm (jump it) and its umbrella (it opens: a shield, then a spin). When it splashes silver, whoever it touches FORGETS one power for a few seconds (that button goes grey: FORGOTTEN). A friend shouts the power&#x27;s name and it comes back early (&quot;Bat Leap!&quot; from Kit, &quot;Fog! Go on.&quot; from Mittens, &quot;Bong!&quot; from Boo for Listen). Boo&#x27;s glow shows which jar on its chest has the most silver in it: hit that one.</p>
 <p class="st"><i>#176b</i> <b>GAMEPLAY</b> Phase 2, GRANDMA&#x27;S MEMORIES: it pulls memories out of its jars and they float round the vault as big golden pictures (the hero small at Grandma&#x27;s table; a summer at the manor; Grandma reading on the hill; Thomas and Kit, little, at the workbench). DON&#x27;T hit the golden ones. Only cut the silver threads tying them down. Each cut thread frees a memory, and it flies back into its jar, gold again.</p>
 <p class="st"><i>#176c</i> <b>GAMEPLAY</b> Phase 3: one silver knot in the middle of its chest. Break it.</p>
@@ -692,20 +746,22 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="ln"><i>#183a</i> <b>Hero</b> [key_secured] Seven. That&#x27;s all of them.</p>
 <p class="ln"><i>#183b</i> <b>Kit</b> [key_secured] ...Huh. I thought that&#x27;d feel bigger.</p>
 <p class="st"><i>#184</i> <b>STAGE</b> The hero picks up the jar and reads the label.</p>
-<p class="ln"><i>#185</i> <b>Hero</b> &quot;My last lesson. For my little bat. Play it with everyone you love in the room. And if Elias comes, let him listen too.&quot;</p>
+<p class="ln new"><i>#185</i> <b>Hero</b> &quot;Lesson six, the last one. For my little bat. Play it with everyone you love in the room. And if Elias comes, let him listen too.&quot;</p>
 <h2>ELIAS AND THE LAST LESSON (the vault, 4 min)</h2>
 <p class="st"><i>#186</i> <b>STAGE</b> The silver light by the stair. ELIAS, lantern in hand, as always. [kit_saved: the fifth key on its chain at his wrist.] He&#x27;s come to see why his light went out. Then he sees Boo, and stops.</p>
 <p class="ln"><i>#187</i> <b>Elias</b> ...You came back.</p>
 <p class="ln"><i>#188</i> <b>Boo</b> You&#x27;re the sad man with the light.</p>
 <p class="ln"><i>#189</i> <b>Elias</b> Nobody comes back.</p>
-<p class="ln"><i>#190</i> <b>Boo</b> Everybody kept saying my name. It was very loud.</p>
+<p class="ln new"><i>#190</i> <b>Boo</b> I kept hearing everybody say my name. They were REALLY loud.</p>
 <p class="st"><i>#191</i> <b>STAGE</b> Elias looks at her for a long time. He doesn&#x27;t come closer.</p>
 <p class="ln"><i>#192</i> <b>Mittens</b> She did, Elias. She came back.</p>
 <p class="st"><i>#193</i> <b>STAGE</b> He looks at the jar in the hero&#x27;s hands. He knows the handwriting.</p>
-<p class="ln"><i>#194</i> <b>Elias</b> That&#x27;s hers. (quietly) Her last lesson.</p>
-<p class="ln"><i>#195</i> <b>Elias</b> Listen to me, little bat. Once you&#x27;ve played it, it&#x27;s played. No more letters down here. No more lessons. Not one more word.</p>
-<p class="ln"><i>#196</i> <b>Elias</b> But if you never play it, she always has one more thing to tell you. Give it to me. I&#x27;ll keep it safe. I keep everything safe.</p>
-<p class="ln"><i>#197</i> <b>Kit</b> (quietly) ...I saved Bea&#x27;s name for something special. I kind of get it.</p>
+<p class="ln new"><i>#194</i> <b>Elias</b> That&#x27;s hers. (quietly) The last of her lessons.</p>
+<p class="ln new"><i>#195</i> <b>Elias</b> Wait, little bat. Think about it. Once you listen to that... that&#x27;s it. There isn&#x27;t another one.</p>
+<p class="ln new"><i>#196</i> <b>Elias</b> But if you leave it closed, she&#x27;s still got something to tell you. I could keep it safe for you.</p>
+<p class="ln new"><i>#197</i> <b>Kit</b> (quietly, a hand on his coat pocket) I still have one of Dad&#x27;s letters I haven&#x27;t opened.</p>
+<p class="st new"><i>#197a</i> <b>STAGE</b> A pause.</p>
+<p class="ln new"><i>#197b</i> <b>Kit</b> I dunno. I sort of like knowing there&#x27;s another one.</p>
 <p class="ln"><i>#198</i> <b>Boo</b> I want to hear Mrs. Moonberry.</p>
 <p class="ln"><i>#199</i> <b>Mittens</b> (to the hero, not to Elias) It&#x27;s your lesson.</p>
 <p class="st"><i>#200</i> <b>CHOICE</b> PLAY IT TOGETHER (Grandma&#x27;s instructions) / GIVE IT TO ELIAS (keep it unheard).</p>
@@ -713,29 +769,33 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <h3>A: Play it together (flag lesson_heard; Day Walker step)</h3>
 <p class="ln"><i>#201</i> <b>Hero</b> She said you should listen too. Stay.</p>
 <p class="st"><i>#202</i> <b>STAGE</b> Elias doesn&#x27;t leave. He sets his lantern on a shelf, very carefully, and stands a little apart. Kit sits on the Guardian&#x27;s knee. Boo on the hero&#x27;s shoulder. Mittens in front, very straight. The hero opens the jar.</p>
-<p class="ln"><i>#203</i> <b>Grandma</b> Little bat. If you&#x27;re hearing this, you found my workshop, and the Guardian let you in. Good. It was always fond of you.</p>
-<p class="ln"><i>#204</i> <b>Grandma</b> This is my last lesson, and it&#x27;s the hardest one, so sit down. Is Mittens sitting? Good.</p>
-<p class="ln"><i>#205</i> <b>Grandma</b> Remembering hurts. Elias is right about that. But the hurt is only love with nowhere to go. Don&#x27;t be afraid of it. Give it somewhere to go. Say their names. Set a place at the table. Read to them on Tuesdays.</p>
-<p class="ln"><i>#206</i> <b>Grandma</b> Elias. If you&#x27;re there. Her name is June. You used to say it a hundred times a day. Say it once for me. It won&#x27;t break you.</p>
+<p class="ln new"><i>#203</i> <b>Grandma</b> Little bat. If you&#x27;re hearing this, you got all the way to lesson six, and the Guardian let you in. Good. It was always fond of you.</p>
+<p class="ln new"><i>#204</i> <b>Grandma</b> Is Mittens sitting? Good. This one isn&#x27;t about knocking, or leaping. It&#x27;s about missing people.</p>
+<p class="ln new"><i>#205</i> <b>Grandma</b> You know, little bat, sometimes I miss people so much that I don&#x27;t quite know what to do with myself.</p>
+<p class="ln new"><i>#205a</i> <b>Grandma</b> So I make a little extra tea. Or I tell Mittens a story about them. Sometimes I even laugh.</p>
+<p class="ln new"><i>#205b</i> <b>Grandma</b> Missing somebody doesn&#x27;t mean you have to stop being happy. Remember that, won&#x27;t you?</p>
+<p class="ln new"><i>#206</i> <b>Grandma</b> Elias. If you&#x27;re listening. Her name is June. You used to say it a hundred times a day. Say it once for me. It won&#x27;t hurt as much as you think.</p>
+<p class="st new"><i>#206a</i> <b>NOTE</b> June is Elias&#x27;s daughter (the small stone on the hill). Nothing links her to Boo. On the Elias path nobody hears this; that path learns her name in Ch8.</p>
 <p class="st"><i>#207</i> <b>STAGE</b> Elias doesn&#x27;t move. His lips move. Nobody hears it. The silver lantern on the shelf flickers, and for a moment it&#x27;s almost gold.</p>
-<p class="ln"><i>#208</i> <b>Grandma</b> And little bat. I never got to sing you the end of the moth and the moon. Here it is.</p>
+<p class="ln new"><i>#208</i> <b>Grandma</b> And little bat. I never did sing you the end of the moth and the moon. Here it is.</p>
 <p class="ln"><i>#209</i> <b>Grandma</b> (sung, soft, a few lines) The moth flies up to the moon every night, and never gets there. And every night the moon lights her way home anyway.</p>
-<p class="ln"><i>#210</i> <b>Grandma</b> That&#x27;s the ending. That&#x27;s the whole lesson. Now go and have a biscuit.</p>
+<p class="ln new"><i>#210</i> <b>Grandma</b> That&#x27;s the ending. Now go and have a biscuit. Save me one.</p>
 <p class="st"><i>#211</i> <b>STAGE</b> The jar&#x27;s light goes out, gently. Nobody moves.</p>
-<p class="st"><i>#212</i> <b>STAGE</b> Elias picks his lantern back up. At the edge of its light, a little darker than the dark, something WHISPERS, very soft, the voice from the forest: &quot;Everyone goes.&quot; He holds the lantern closer.</p>
+<p class="st new"><i>#212</i> <b>STAGE</b> Elias picks his lantern back up. At the edge of its light, a little darker than the dark, something WHISPERS, very soft, the voice from the forest: &quot;Everyone goes.&quot; He holds the lantern closer. (The whisper is on BOTH paths, see #222a.)</p>
 <p class="ln"><i>#213</i> <b>Elias</b> ...Thank you. For letting me hear her.</p>
 <p class="ln"><i>#214</i> <b>Elias</b> I can&#x27;t. Not yet. (He goes back up the stair. The silver goes with him.)</p>
 <p class="ln"><i>#215</i> <b>Boo</b> (small) He said her name. I saw.</p>
 <p class="st"><i>#216</i> <b>GAMEPLAY</b> REWARD: THE MOTH AND THE MOON (the ending). The hero can sing it. In a fight (once per fight): frightened and lost creatures stop and calm, friends get a little light back (heal), and nobody can FORGET a power for a while. Outside fights: it opens Grandma&#x27;s moon-locks (little bat-and-moon locks on chests and doors round Wispwood for the free-play map hunt). Balance against Still Minute in playtesting so the kind choice is never the weaker reward.</p>
 <h3>B: Give it to Elias (flag elias_offer_taken; Night Walker step)</h3>
 <p class="st"><i>#217</i> <b>STAGE</b> The hero holds out the jar. Elias takes it in both hands, like something that might spill.</p>
-<p class="ln"><i>#218</i> <b>Elias</b> Thank you. She&#x27;ll always have one more thing to tell you now. (He means it. He&#x27;s happy.)</p>
+<p class="ln new"><i>#218</i> <b>Elias</b> There. She&#x27;s still got one more thing to tell you. (He means it. He&#x27;s happy.)</p>
 <p class="ln"><i>#219</i> <b>Elias</b> Here. A little more time. It&#x27;s all I&#x27;ve ever wanted to give anyone.</p>
 <p class="st"><i>#220</i> <b>STAGE</b> He touches the hero&#x27;s shoulder. Cold silver runs down their arm and into their shadow, and stays.</p>
 <p class="st"><i>#221</i> <b>GAMEPLAY</b> REWARD: STILL MINUTE. In a fight (once per fight): everything except the hero and friends stops for a few seconds, enemies, arrows, falling things. Outside fights (short cooldown): hold a moving thing still (a gear, a swinging log, water). Silver, cold, strong. Never hurts the hero.</p>
 <p class="st"><i>#222</i> <b>STAGE</b> Elias goes up the stair with the jar. The silver goes with him.</p>
+<p class="st new"><i>#222a</i> <b>STAGE</b> At the edge of his lantern light as he goes, the same soft whisper from the forest: &quot;Keep it.&quot; Nobody but the player hears it.</p>
 <p class="ln"><i>#223</i> <b>Boo</b> (very small) I wanted to hear Mrs. Moonberry.</p>
-<p class="ln"><i>#224</i> <b>Kit</b> We&#x27;ll get it back. (to the hero, not angry) He makes people forget stuff. You know that, right?</p>
+<p class="ln new"><i>#224</i> <b>Kit</b> We&#x27;ll get it back. (not angry, worried) I mean... he&#x27;s not going to make us forget her, is he?</p>
 <p class="ln"><i>#225</i> <b>Mittens</b> ...It&#x27;s done. Come on.</p>
 <p class="st"><i>#225a</i> <b>STAGE</b> kit_wary is set on this path too (if it wasn&#x27;t already). Small lines later, never a sulk.</p>
 <h3>Common</h3>
@@ -754,6 +814,7 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <p class="st"><i>#237</i> <b>STAGE</b> Lamp out. Moonlight through the window on the sill. The hero goes to the coffin.</p>
 <p class="ln"><i>#238</i> <b>Mittens</b> (very quietly, eyes shut) Goodnight, Bea.</p>
 <p class="st"><i>#239</i> <b>STAGE</b> Boo opens one eye. Mittens doesn&#x27;t. Boo glows a little brighter, and goes to sleep.</p>
+<p class="st new"><i>#239a</i> <b>STAGE</b> Hold here. Several seconds of nothing but the quiet house, moonlight, Boo and Mittens asleep on the sill. Let the player enjoy it.</p>
 <p class="st"><i>#240</i> <b>STAGE</b> The house is dark and still. Grandma&#x27;s grandfather clock, stopped at 11:59 since Ch1, goes TICK. Once. Then nothing. Mittens&#x27; ear twitches. (See 403.)</p>
 <p class="st"><i>#241</i> <b>STAGE</b> END CARD: CHAPTER 7 COMPLETE: GRANDMA&#x27;S LAST LESSON. NEXT: CHAPTER 8, THE LAST MIDNIGHT.</p>
 <h2>SECRETS (3)</h2>
@@ -769,23 +830,23 @@ Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Ec
 <h2>PACING</h2>
 <p class="st">Ch7 is the HOPE chapter. Act I and II are an ordinary, cosy adventure (Grandma&#x27;s workshop should be a delight to poke around in). Act III is the surprise: quiet, strange, a little lonely, never frightening, and it gets warmer with every echo. The reunion is pure joy: let it run, don&#x27;t cut it short. Act IV has one quiet moment (#156-#159f) and the lesson. Sad moments: #018, #156-#159a, #211, #223. Never two in a row.</p>
 <h2>SAVE FLAGS (new)</h2>
-<p class="st">c7_tuesday, c7_workshop, c7_map (Treasure.Unlock), c7_mothline, boo_home (boo_lost stays set; boo_home means she&#x27;s back), c7_guardian, lesson_heard OR elias_offer_taken, power_moonsong OR power_stillminute, kit_wary (offer path, if not set already), c7_s1_nook, c7_s2_marks, c7_s3_drawing, c7_tick.</p>
+<p class="st new">c7_tuesday, c7_workshop, c7_map (Treasure.Unlock), c7_kit_letter, c7_mothline, boo_home (boo_lost stays set; boo_home means she&#x27;s back), c7_guardian, lesson_heard OR elias_offer_taken, power_moonsong OR power_stillminute, kit_wary (offer path, if not set already), c7_s1_nook, c7_s2_marks, c7_s3_drawing, c7_tick.</p>
 <h2>KEPT OUT ON PURPOSE</h2>
 <p class="st">- Any hint before #070 that Boo is coming back. #017 (reading her page) is what you do on Tuesdays, nothing more.</p>
 <p class="st">- Grandma in person, or any clue where she is. Boo doesn&#x27;t meet her. The recording was made before she went missing, and doesn&#x27;t say where she went.</p>
 <p class="st">- Any hint that Boo will have to leave again. Her fainter glow is never worried about.</p>
 <p class="st">- Thomas coming back, or &quot;could Dad come back too&quot; being left open: Mittens answers it, kindly, no (#159a).</p>
 <p class="st">- Fighting Elias. He talks, and he leaves.</p>
+<p class="st new">- Remembering as a rule that brings people back. It guided Boo home from being lost; that&#x27;s all.</p>
 <p class="st">- Naming the shadow thing. It whispers once (#212). Ch8 names it.</p>
 <p class="st">- Saying Boo is Elias&#x27;s daughter. She isn&#x27;t.</p>
+<h2>DECIDED (review, 12-13)</h2>
+<p class="st new">401 June, revealed here on the Grandma path; the Elias path learns it in Ch8. 402 Moth Line yes. 403 Clock tick kept, after a long peaceful hold. 404 Mittens says &quot;Bea&quot; ONLY at #238. 405 Kit&#x27;s question kept. 406 Rewards OK, balance in playtesting.</p>
+<p class="st new">PROTECT: the bedtime-to-Boo surprise, &quot;Rule one. Don&#x27;t be scared.&quot; / &quot;Rule two...&quot;, the name losing letters in the fog, &quot;That&#x27;s my PAGE... On a TUESDAY.&quot;, the reunion (#110-#116, incl. &quot;Cold. Very cold.&quot; / &quot;...Do it again.&quot;), &quot;Goodnight, Bea.&quot;, the shared cushion (#229, exactly as written).</p>
+<p class="st new">ABOVE ALL: Ch7 is not a set-up for Ch8. Children should believe they&#x27;ve got their friend back, and enjoy having her around.</p>
 <h2>OPEN QUESTIONS (Andrew)</h2>
-<p class="st">401 Elias&#x27;s daughter&#x27;s NAME: Grandma says it in the recording (#206), on the Grandma path only. My pick: say it in Ch7, name &quot;June&quot; (short, a kid can say it, nobody else in Wispwood has it). Or hold it for Ch8 and Grandma says &quot;your girl&quot; instead.</p>
-<p class="st">402 Grandma&#x27;s MOTH LINE (hook and swing) found in the workshop (#050e), both paths: it opens Whisper Cave&#x27;s bonus ledge and the Hook X&#x27;s on Thomas&#x27;s map. My pick: yes, the map hunt needs it.</p>
-<p class="st">403 The grandfather clock ticks ONCE at the very end (#240) as the hook into &quot;The Last Midnight&quot;. My pick: yes. Or end on Mittens&#x27; &quot;Goodnight, Bea.&quot; with no hook.</p>
-<p class="st">404 Mittens says &quot;Bea&quot; for the first time in the game: once at #159a (in passing, to Kit) and once at #238 (&quot;Goodnight, Bea.&quot;). My pick: both. Or save it all for #238.</p>
-<p class="st">405 Kit asks if his dad could come back like Boo did (#157-#159c), Mittens says no. My pick: keep it, it&#x27;s what a kid would ask and Ch6 locked that Thomas isn&#x27;t coming home. Or cut it to keep Act IV all happy.</p>
-<p class="st">406 The two rewards: THE MOTH AND THE MOON (sing it, Grandma path) vs STILL MINUTE (stop time, Elias path). OK as written?</p>
+<p class="st new">409 Kit&#x27;s unopened letter from his dad (#058a): what&#x27;s in it, and does he ever open it? My pick: decide in Ch8; he opens it at the very end, after it&#x27;s all over, and it&#x27;s something small and ordinary (a fishing joke, &quot;proud of you, buddy&quot;). Never a hint that Thomas comes home.</p>
 <h2>ART AND VOICES NEEDED</h2>
-<p class="st">Portraits: the Memory Guardian; the Ch7 title card (Grandma&#x27;s workshop, lamplit). Models: the trapdoor + spiral stair, the workbench hall (benches, jars, kettle with legs, clockwork moths, chalkboards), five lesson rooms with training dummies in Grandma&#x27;s hats, Thomas&#x27;s map case, the round barred door, the vault of memory jars, the Memory Guardian (wardrobe body, coat-stand and umbrella arms, garden gloves, lampshade hat, jar lights), the world between moments (frozen tower stones, pale white Wispwood, silver fog, gold threads), Kit&#x27;s bedroom window.</p>
+<p class="st new">Portraits: the Memory Guardian; the Ch7 title card (Grandma&#x27;s workshop, lamplit). Models: the trapdoor + spiral stair, the workbench hall (benches, jars, kettle with legs, clockwork moths, chalkboards), five lesson rooms with training dummies in Grandma&#x27;s hats, Thomas&#x27;s map case, the round barred door, the vault of memory jars, the Memory Guardian (wardrobe body, coat-stand and umbrella arms, garden gloves, lampshade hat, jar lights), the world between moments (frozen tower stones, pale white Wispwood, silver fog, gold threads), Kit&#x27;s bedroom window, Thomas&#x27;s envelope.</p>
 <p class="st">Voices: everyone keeps theirs (Iola temp voices until Andrew says otherwise). Echo lines REUSE the real recorded clips from Ch5/Ch6 (#084, #088, #090, #090a, #091, #101, #106, #107), so the voices are exactly what the player heard then. New: the Memory Guardian (deep, slow, kind once it remembers), Grandma&#x27;s last recording and her few sung lines (#203-#210), the jar line #052.</p>
 <button onclick="navigator.clipboard.writeText(document.getElementById('t').value).then(()=>this.innerText='Copied')">Copy whole script (for GPT)</button>
