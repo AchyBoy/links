@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Ch7 build plan</title><style>body{font-family:-apple-system;background:#1b1426;color:#eee;padding:12px}pre{white-space:pre-wrap;font-size:12px;background:#000;padding:10px;border-radius:8px}</style><h1>Moonberry Ch7 build plan + staged code (part 1)</h1><h2>PLAN.md</h2><pre># Chapter 7 build plan (staged 12-13, for the build chat to drop in AFTER Ch6 ships)
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Ch7 build plan</title><style>body{font-family:-apple-system;background:#1b1426;color:#eee;padding:12px}pre{white-space:pre-wrap;font-size:12px;background:#000;padding:10px;border-radius:8px}</style><h1>Moonberry Ch7 build plan + staged code (all 4 parts)</h1><h2>PLAN.md</h2><pre># Chapter 7 build plan (staged 12-13, for the build chat to drop in AFTER Ch6 ships)
 Script: script/ch7-final.md (LOCKED). Art prompts: script/ch7-art.md. Nothing here has been compiled.
 These files were written WITHOUT touching the Unity project. The build chat copies them into Assets/Scripts, fixes compile errors and tests them.
 
@@ -6,7 +6,8 @@ These files were written WITHOUT touching the Unity project. The build chat copi
 1. Ch6 shipped (all of P1-P4), and Andrew says go.
 2. Re-grep #029a: did the Ch6 Hollow key get a beam of its own? If yes, reword #029 (&quot;...They&#x27;ve never done that without the tower.&quot;).
 3. Find the real key counter (no KeyCount/KeysHeld helper exists at 12-13). #027 shows 5 keys (kit_saved) or 6 (key_secured).
-4. Hill API used: Hill.At, Hill.SmallStone, Hill.BooStone, Hill.SpiritGo[3], Hill.Enter/Leave/Bring, Hill.Refresh.
+4. Wire Ch7WorkshopBoot() from Ch7Boot; Workshop.At (3200,0,0) recheck free; new power &quot;moth&quot; in Powers.cs.
+5. Hill API used: Hill.At, Hill.SmallStone, Hill.BooStone, Hill.SpiritGo[3], Hill.Enter/Leave/Bring, Hill.Refresh.
 
 ## Steps (after C6Done = 90)
 | const | value | meaning |
@@ -26,10 +27,10 @@ Gaps left on purpose so a part can add a mid-step later (same as Ch6).
 
 ## Parts (capped like Ch6, Ch7Cap = last step the update plays)
 - P1 (Chapter7.cs, staged): Act I Tuesday on the hill + keys/trapdoor (#001-#037). Cap = C7Workshop.
-- P2 (Chapter7Workshop.cs, not yet): bench hall, 5 lesson rooms + Moth Line room (#038-#054), Thomas&#x27;s map case (#055-#062, Treasure.Unlock, Kit&#x27;s KIT letter #058a-d), barred door + bedtime (#063-#069b). Cap = C7Barred.
-- P3 (Chapter7Between.cs, not yet): Boo between moments (#070-#107b), gold threads from memory echoes (reuse REAL Ch5/Ch6 clips), silver fog name dimming BEA to B__, scripted #095a, spider crack #101-#104, S3. Then the reunion #108-#144. Cap = C7Home.
+- P2 (Chapter7Workshop.cs, STAGED 12-13): bench hall, 5 lesson rooms + Moth Line room (#038-#054), Thomas&#x27;s map case (#055-#062, Treasure.Unlock, Kit&#x27;s KIT letter #058a-d), barred door + bedtime (#063-#069b). Cap = C7Barred.
+- P3 (Chapter7Between.cs, STAGED 12-13): Boo between moments (#070-#107b), gold threads from memory echoes (reuse REAL Ch5/Ch6 clips), silver fog name dimming BEA to B__, scripted #095a, spider crack #101-#104, S3. Then the reunion #108-#144. Cap = C7Home.
   THE SWITCH: from #070 the player IS Boo. Protect the surprise: no toast, objective or loading text may say Boo before #070.
-- P4 (Chapter7End.cs, not yet): Act IV town + BOO IS BACK (#146a-p; Crumb only if supper_filled; kettle after #148; new BOO! helper move), chalkboard + Kit&#x27;s Dad question (#159a), bar shadow #166, Memory Guardian #168-#185 (forget-a-power), Elias choice both paths (#186-#226), home #227-#241 (shared cushion, &quot;Goodnight, Bea.&quot; #238 ONLY, hold #239a, clock TICK #240, end card). Cap = C7Done.
+- P4 (Chapter7End.cs, STAGED 12-13): Act IV town + BOO IS BACK (#146a-p; Crumb only if supper_filled; kettle after #148; new BOO! helper move), chalkboard + Kit&#x27;s Dad question (#159a), bar shadow #166, Memory Guardian #168-#185 (forget-a-power), Elias choice both paths (#186-#226), home #227-#241 (shared cushion, &quot;Goodnight, Bea.&quot; #238 ONLY, hold #239a, clock TICK #240, end card). Cap = C7Done.
 
 ## Wiring needed in Chapter2.cs (4 lines, same spots as Ch6)
 - line ~62 objective: `default: return Ch7Objective() ?? Ch6Objective() ?? ...`
@@ -60,6 +61,20 @@ Until the pictures exist, the game falls back to 3D snapshots like every chapter
 5. #104b replay: no flag reset, no double reward, no second reunion.
 6. Quit and reload at every step: objective line right, nobody stuck, Boo not shown before #070.
 7. Game QA profile (floating props, lights, popups, voice timing).
+
+## P3 notes for the build chat
+- The hardest new tech in Ch7: PLAYING AS BOO (BooMode7). Plan a day for it. Hero hidden, Boo-shaped avatar on the Player controller, no collisions, free vertical float, one BONG button, HUD name = BEA / BE_ / B__.
+- Echoes reuse real clip ids: k_c5_163, h_c5_193b, c_c5_194b, w_c5_194a (only if wrenOk, MorningAfter.cs:60), p_c5_194c, k_c6_101, m_c5_200, m_c6_174. #096 reuses tonight&#x27;s h_c7_017.
+- #114 is split into two clips (114a &quot;Cold. Very cold.&quot;, 114b &quot;...Do it again.&quot;) so the pause can be held in code.
+- Kit&#x27;s bedroom is a new tiny interior (World.KitHouse is a guess, TODO).
+- Hook Ch7Tick: `if (BooTick7()) return true;` first, and route the action button to Bong7()/ReunionBong7() while AsBoo7.
+
+## P4 notes for the build chat
+- New systems: BOO! helper move (#146o), forget-a-power status (FORGOTTEN, greyed button), the Guardian boss (3 phases), two new powers (moonsong, stillminute), moon-locks + Still Minute gear puzzles (#216a: neither may lock anything for good).
+- Ch7Tick additions: step C7Home + evening again -&gt; Step = C7Down; entering the workshop with Boo first time -&gt; BooDownstairs7().
+- Wire Ch7EndBoot() from Ch7Boot. Talk1 Spots need each NPC&#x27;s real position.
+- Songbook flag for #208 vs #208a: check what Ch5 really sets (c5_s3_song at Chapter5Sunrise.cs:367 is the hill song; confirm the songbook one).
+- Whisper lines x_c7_212 / x_c7_222a: same voice and style as the Ch6 forest whisper, no name plate.
 </pre><h2>Chapter7.cs</h2><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 ships,
 // then fix compile errors. Every &quot;TODO(build)&quot; is a spot where the real API was not checked from this side.
 using System.Collections;
@@ -280,6 +295,755 @@ namespace Moonberry
         void TrapdoorOpen7(bool open)
         {   // TODO(build): Ch7Props.Trapdoor(World.Root, TrapAt7, open) and move World.ChairGo aside when found
             if (trap7) Destroy(trap7); trap7 = null;
+        }
+    }
+}
+</pre><h2>Chapter7Workshop.cs</h2><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 ships.
+// &quot;TODO(build)&quot; = an API or model not checked from this side.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// Grandma&#x27;s workshop, under the manor (Ch7 Act II, #038-#069b). Its own area like Attic/Halls: At = (3200,0,0),
+    /// free at 12-13 (highest used anchor was 2800); re-check before dropping in. The spiral stair from the trapdoor
+    /// lands at StairFoot. Layout runs north: bench hall, five lesson rooms off a corridor, Thomas&#x27;s map corner, the round barred door.
+    /// &lt;/summary&gt;
+    public static class Workshop
+    {
+        public static readonly Vector3 At = new Vector3(3200, 0, 0);
+        public static bool In(Vector3 p) =&gt; Mathf.Abs(p.x - At.x) &lt; 30 &amp;&amp; p.z &gt; At.z - 10 &amp;&amp; p.z &lt; At.z + 60;
+        public static Vector3 StairFoot =&gt; At + new Vector3(0, 0, -6f);
+        public static Vector3 Benches =&gt; At + new Vector3(0, 0, 2f);
+        public static Vector3 LessonBoard =&gt; At + new Vector3(0, 0, 12f);
+        public static Vector3 Room(int i) =&gt; At + new Vector3(i % 2 == 0 ? -9f : 9f, 0, 16f + i * 6f); // i = 0..4, alternating sides
+        public static Vector3 MapCase =&gt; At + new Vector3(-6f, 0, 46f);
+        public static Vector3 RoundDoor =&gt; At + new Vector3(0, 0, 54f);
+        public static GameObject Root;
+
+        /// &lt;summary&gt;TODO(build): build the whole room in code like Attic.cs/Halls.cs. Look = card-ch7.png:
+        /// stone walls, roots through the ceiling, benches, jars of light, clockwork moths on strings, kettle on four legs,
+        /// patched armchair, chalkboards (drawings only, no readable words), moon rug. Warm lamp light, never dungeon-dark.&lt;/summary&gt;
+        public static void Build() { if (Root) return; Root = new GameObject(&quot;Workshop&quot;); Root.transform.position = At; }
+        public static void Enter() { Build(); Player.I.Teleport(StairFoot, 0); }
+        public static void Leave() { Player.I.Teleport(World.ChairSpot + new Vector3(0.8f, 0, -0.6f), 180); }
+    }
+
+    public partial class Story
+    {
+        static Line G7(string t, string n) =&gt; new Line(&quot;Grandma&quot;, t, &quot;g_c7_&quot; + n);
+
+        // ---------------- boot (call from Ch7Boot) ----------------
+
+        public static void Ch7WorkshopBoot()
+        {
+            if (!I) return;
+            foreach (var (id, text) in new[] {
+                (&quot;mothline&quot;, &quot;Grandma&#x27;s Moth Line: aim at a silver ring and tap Hook to swing across. Look for Hook marks on Thomas&#x27;s map.&quot;),
+                (&quot;lessonrooms&quot;, &quot;Grandma&#x27;s lesson rooms: one of her lessons in each. Come back and practise any time.&quot;) })
+                if (!Guide.All.Exists(t =&gt; t.id == id)) Guide.All.Add((id, text));
+            bool inW() =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position);
+            var s0 = App.Save;
+            Spot.Add(&quot;Climb up&quot;, Workshop.StairFoot + new Vector3(0, 0, -0.8f), 1.3f, () =&gt; Workshop.Leave(), () =&gt; inW());
+            Spot.Add(&quot;Go down to the workshop&quot;, World.ChairSpot, 1.2f, () =&gt; I.StartCoroutine(I.WorkshopDown7()), () =&gt; App.Save != null &amp;&amp; App.Save.Has(&quot;c7_workshop&quot;) &amp;&amp; !Cutscene &amp;&amp; World.InManor(Player.I.transform.position));
+            // #046 optional finds (each once)
+            Spot.Add(&quot;Grandma&#x27;s moonberry tea tin&quot;, Workshop.Benches + new Vector3(-2.5f, 0, 0.6f), 1.1f, () =&gt; Find7(&quot;c7_tea&quot;, &quot;Grandma&#x27;s moonberry tea! A healing drink.&quot;), () =&gt; inW() &amp;&amp; !App.Save.Has(&quot;c7_tea&quot;));
+            Spot.Add(&quot;A jar of moth dust&quot;, Workshop.Benches + new Vector3(2.4f, 0, 0.4f), 1.1f, () =&gt; Find7(&quot;c7_mothdust&quot;, &quot;A jar of moth dust. Madame Tatter will want this.&quot;), () =&gt; inW() &amp;&amp; !App.Save.Has(&quot;c7_mothdust&quot;));
+            Spot.Add(&quot;Grandma&#x27;s blueprints&quot;, Workshop.Benches + new Vector3(0, 0, 3.2f), 1.2f, () =&gt; Find7(&quot;c7_blueprints&quot;, &quot;Grandma&#x27;s blueprints: a cloak, shoes and a charm. \&quot;For my little bat, when you&#x27;re bigger.\&quot; Show them to Madame Tatter.&quot;), () =&gt; inW() &amp;&amp; !App.Save.Has(&quot;c7_blueprints&quot;));
+            Spot.Add(&quot;The lesson rooms&quot;, Workshop.LessonBoard, 1.3f, () =&gt; I.StartCoroutine(I.LessonBoard7()), () =&gt; inW() &amp;&amp; !App.Save.Has(&quot;c7_board&quot;));
+            Spot.Add(&quot;Thomas&#x27;s map case&quot;, Workshop.MapCase, 1.3f, () =&gt; I.StartCoroutine(I.MapCase7()), () =&gt; inW() &amp;&amp; App.Save.Has(&quot;c7_rooms&quot;) &amp;&amp; !App.Save.Has(&quot;c7_map&quot;));
+            Spot.Add(&quot;The round door&quot;, Workshop.RoundDoor, 1.6f, () =&gt; I.StartCoroutine(I.RoundDoor7()), () =&gt; inW() &amp;&amp; App.Save.Has(&quot;c7_map&quot;) &amp;&amp; App.Save.step &lt; C7Barred);
+            // TODO(build): each lesson room is its own small puzzle (#050a-e), see LessonRoomDone7. Room 4 jar = ListenJar7.
+        }
+
+        static void Find7(string flag, string msg) { App.Save.Set(flag); App.Persist(); Sfx.Play(&quot;pop&quot;, 0.3f, 1.3f); UI.I.Reward(msg); } // TODO(build): UI.I.Reward signature; tea = healing drink item, moth dust = Tatter item
+
+        // ---------------- #038-#045: first look ----------------
+
+        IEnumerator WorkshopDown7()
+        {
+            if (Cutscene) yield break; var s = App.Save;
+            yield return UI.I.Fade(1, 0.4f); Workshop.Enter(); BringFriends(Player.I.transform.position, 1);
+            if (s.Has(&quot;c7_hall&quot;)) { yield return UI.I.Fade(0, 0.4f); yield break; }
+            SceneIn();
+            yield return Cut(Workshop.StairFoot + new Vector3(2.5f, 2.2f, -1.5f), Workshop.Benches + Vector3.up * 0.8f); yield return UI.I.Fade(0, 0.8f); Mark(&quot;c7_hall&quot;);
+            Music.Want(&quot;workshop&quot;); // TODO(build): music key; warm, curious
+            yield return Talk(H7(&quot;She never told me about any of this.&quot;, &quot;039&quot;), M7(&quot;Oh, she was going to. When you were a little bigger.&quot;, &quot;040&quot;),
+                K7(&quot;Hey. Hey, it likes me.&quot;, &quot;041&quot;), M7(&quot;Don&#x27;t wind that one. It bites.&quot;, &quot;042&quot;));
+            Sfx.Play(&quot;pop&quot;, 0.3f, 2f); // #043 it bites him, lightly. TODO(build): moth prop on Kit&#x27;s hand, little flap + nip
+            yield return Talk(K7(&quot;It BIT me.&quot;, &quot;044&quot;), M7(&quot;I did say.&quot;, &quot;045&quot;));
+            s.Set(&quot;c7_hall&quot;); App.Persist(); SceneOut();
+        }
+
+        IEnumerator LessonBoard7()
+        {   // #047-#049
+            SceneIn(); yield return Cut(Workshop.LessonBoard + new Vector3(0.5f, 1.6f, -2.4f), Workshop.LessonBoard + Vector3.up * 1.3f); Mark(&quot;c7_board&quot;);
+            UI.I.Toast(&quot;THE LESSON ROOMS. \&quot;Don&#x27;t skip any. I&#x27;ll know.\&quot;&quot;, 3f);
+            yield return Talk(K7(&quot;She&#x27;ll know?&quot;, &quot;048&quot;), M7(&quot;She always knows.&quot;, &quot;049&quot;));
+            App.Save.Set(&quot;c7_board&quot;); App.Persist(); SceneOut();
+        }
+
+        // ---------------- #050: the lesson rooms ----------------
+        // One trick each, never twice the same. Every room works with whatever the player has (#050f):
+        // if they never learned the lesson, the chalk teaches it in Grandma&#x27;s words (Powers.Give(id) if missing, TODO(build) API).
+        static readonly string[] RoomChalk = { &quot;KNOCK FIRST&quot;, &quot;FOG THROUGH, NOT AROUND&quot;, &quot;LEAP, LITTLE BAT&quot;, &quot;JUST STAY CLOSE AND LISTEN&quot;, &quot;THE MOTH LINE&quot; };
+        static readonly string[] RoomFlag = { &quot;c7_r1&quot;, &quot;c7_r2&quot;, &quot;c7_r3&quot;, &quot;c7_r4&quot;, &quot;c7_r5&quot; };
+        // 1 Stone Knock: cracked brick wall, cupboard behind. 2 Fog Form: cage of bars, next room&#x27;s key inside.
+        // 3 Bat Leap: stepping stones over a pit of cushions (Mittens line on first fall). 4 Listen: fifty ticking jars, one hums the moth and the moon.
+        // 5 Moth Line: hook on a silver thread on a peg, ring in the ceiling across a gap. NEW POWER &quot;moth&quot; (add to Powers.Ids/Actives/Name/Help, icon item-icon-mothline).
+
+        public void LessonRoomDone7(int i)
+        {
+            var s = App.Save; if (s.Has(RoomFlag[i])) return;
+            s.Set(RoomFlag[i]); Sfx.Play(&quot;chime&quot;, 0.35f, 1f + i * 0.08f);
+            if (i == 4) { s.Set(&quot;c7_mothline&quot;); UI.I.Reward(&quot;NEW: GRANDMA&#x27;S MOTH LINE. Hook a silver ring and swing across. \&quot;Madame Tatter spun this. Don&#x27;t tell her I used it for swinging.\&quot;&quot;); } // TODO(build): Powers.Give(&quot;moth&quot;)
+            bool all = true; foreach (var f in RoomFlag) if (!s.Has(f)) all = false;
+            if (all) { s.Set(&quot;c7_rooms&quot;); UI.I.Toast(&quot;Every lesson room done. Past the last one, a corner with a glass case on the wall.&quot;, 3.5f); }
+            App.Persist();
+        }
+        public void CushionFall7() { if (App.Save.Has(&quot;c7_cushion&quot;)) return; App.Save.Set(&quot;c7_cushion&quot;); StartCoroutine(Talk(M7(&quot;She put cushions in. Of course she did.&quot;, &quot;050c&quot;))); }
+
+        /// &lt;summary&gt;#051-#054: the right jar in room 4.&lt;/summary&gt;
+        public IEnumerator ListenJar7()
+        {
+            SceneIn(); Mark(&quot;c7_jar&quot;);
+            yield return Talk(G7(&quot;Good. You were listening. Now go and have a biscuit.&quot;, &quot;052&quot;), K7(&quot;She hid a biscuit?&quot;, &quot;053&quot;));
+            // #054: she hid a biscuit in the jar&#x27;s lid. Kit eats it before anyone else can. TODO(build): little lid-pop + Kit munch anim
+            Sfx.Play(&quot;pop&quot;, 0.3f, 1.6f); yield return new WaitForSeconds(1.0f);
+            SceneOut(); LessonRoomDone7(3);
+        }
+
+        // ---------------- #055-#062: Thomas&#x27;s map ----------------
+
+        IEnumerator MapCase7()
+        {
+            if (Cutscene) yield break; SceneIn(); var s = App.Save; bool copy = Treasure.HasMap; // Easy mode: Kit already gave the map, so this is Grandma&#x27;s copy
+            var at = Workshop.MapCase; Put(kit, at + new Vector3(0.6f, 0, -1.0f), 0);
+            yield return Cut(at + new Vector3(1.6f, 1.6f, -2.6f), at + Vector3.up * 1.4f); Mark(&quot;c7_mapcase&quot;);
+            UI.I.Toast(&quot;A little brass plate: \&quot;THOMAS&#x27;S. DON&#x27;T TOUCH. HE&#x27;LL KNOW.\&quot;&quot;, 3f); yield return new WaitForSeconds(2.2f);
+            yield return Talk(copy ? K7(&quot;That&#x27;s Dad&#x27;s map. She copied the whole thing.&quot;, &quot;057b&quot;) : K7(&quot;That&#x27;s Dad&#x27;s map. I asked him where it went once. He said somewhere safe.&quot;, &quot;057&quot;),
+                M7(&quot;It was. He always left things here.&quot;, &quot;058&quot;));
+            // #058a-c: an envelope slides out from behind the map. Sealed. KIT. He doesn&#x27;t open it; he puts it in his dad&#x27;s coat, over his heart.
+            yield return Cut(at + new Vector3(0.8f, 1.3f, -1.4f), at + new Vector3(0.6f, 1.0f, -1.0f)); Mark(&quot;c7_letter&quot;); // TODO(build): envelope prop, art prop-kit-letter
+            yield return new WaitForSeconds(2.4f); // a long moment. No music change.
+            yield return Talk(K7(&quot;...Later.&quot;, &quot;058c&quot;));
+            s.Set(&quot;c7_kit_letter&quot;); // nobody mentions it again until #197
+            yield return Talk(K7(&quot;She wrote on it. \&quot;Hook here.\&quot; \&quot;Knock here.\&quot; \&quot;Thomas, this one is a trick, don&#x27;t bother.\&quot; She kept it.&quot;, &quot;059&quot;));
+            Treasure.Unlock(); s.Set(&quot;c7_map&quot;); // #060 (Easy mode: TODO(build) add her margin marks to the map the player already has)
+            yield return Talk(K7(&quot;We&#x27;re finding every one of these, okay? Hunter&#x27;s promise.&quot;, &quot;061&quot;), H7(&quot;Every one.&quot;, &quot;062&quot;));
+            Step = C7Map; App.Persist(); SceneOut();
+        }
+
+        // ---------------- #063-#069b: the barred door, then bed ----------------
+
+        bool doorTried7;
+        IEnumerator RoundDoor7()
+        {
+            if (Cutscene) yield break; var s = App.Save;
+            if (!doorTried7)
+            {
+                doorTried7 = true; SceneIn();
+                yield return Cut(Workshop.RoundDoor + new Vector3(1.8f, 1.8f, -4f), Workshop.RoundDoor + Vector3.up * 1.6f); Mark(&quot;c7_rounddoor&quot;);
+                Sfx.Play(&quot;hum&quot;, 0.35f, 0.5f); // slow deep hum, like a very large kettle just before it boils. TODO(build): looping hum near the door
+                yield return Talk(K7(&quot;What&#x27;s in there?&quot;, &quot;064&quot;), M7(&quot;That&#x27;s the Guardian. Grandma made it to look after her things. Hm. It&#x27;s never made that noise before.&quot;, &quot;065&quot;));
+                SceneOut();
+                // #066: barred from the INSIDE. Let the player try everything; nothing works tonight.
+                UI.I.Toast(Absorbed7 ? &quot;Shadow Step can&#x27;t find a shadow on the other side.&quot; : s.Has(&quot;shadows_released&quot;) ? &quot;Morning Call shows a bar across the inside of the door.&quot; : &quot;It won&#x27;t budge.&quot;, 3f);
+                yield break;
+            }
+            SceneIn();
+            yield return Talk(K7(&quot;Who bars a door from the inside and then leaves?&quot;, &quot;067&quot;), M7(&quot;Grandma.&quot;, &quot;068&quot;),
+                M7(&quot;It&#x27;s past midnight. I know it says eleven fifty-nine. It&#x27;s still past midnight. Bed. Both of you.&quot;, &quot;069&quot;));
+            // #069a-b: upstairs. Kit heads home with the last day-old. Hero into Grandma&#x27;s coffin. Mittens turns round twice on her cushion and curls up.
+            // KEEP IT PLAIN: no music sting, no glow, no sound. The player should think the next scene is &quot;the next morning&quot;.
+            yield return UI.I.Fade(1, 0.6f); Music.Want(null);
+            Workshop.Leave(); kit.gameObject.SetActive(false); SillMittens(true);
+            { var mf = mittens.GetComponentInChildren&lt;Fig&gt;(); if (mf) { mf.Sit = false; mf.Curl = true; } }
+            Player.I.Teleport(World.CoffinSpot, 0); // TODO(build): hero lies in the coffin pose (as Ch1 bedtime)
+            s.Set(&quot;c7_bed&quot;); Step = C7Barred; App.Persist();
+            yield return Cut(World.CoffinSpot + new Vector3(2f, 1.6f, -2f), World.CoffinSpot); yield return UI.I.Fade(0, 0.8f); Mark(&quot;c7_lightsout&quot;);
+            yield return new WaitForSeconds(1.6f);
+            yield return UI.I.Fade(1, 1.2f);
+            // Part 3 starts here (#070, the switch). Until then: a plain night, like any other.
+            if (Capped7(C7Between)) { SceneOut(); yield return UI.I.Fade(0, 0.6f); UI.I.Toast(&quot;Chapter 7 continues in the next update!&quot;, 4f); }
+            else { StartCoroutine(Between7()); } // Chapter7Between.cs
+        }
+    }
+}
+</pre><h2>Chapter7Between.cs</h2><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 ships.
+// &quot;TODO(build)&quot; = an API, model or control scheme not checked from this side.
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// The world between moments (Ch7 Act III, #070-#107b). Its own area: At = (3400,0,0), recheck free.
+    /// Four zones laid out downhill/northward, all pale white-silver, no colour: A the frozen falling tower (stones hanging
+    /// in the air), B the white square, C the mixed-up way (hill, pines, ravine crack), D the manor between (doors wrong,
+    /// coffin on its end). Ends at the kitchen window, outside; through the glass, in colour, the real kitchen.
+    /// &lt;/summary&gt;
+    public static class Between
+    {
+        public static readonly Vector3 At = new Vector3(3400, 0, 0);
+        public static bool In(Vector3 p) =&gt; Mathf.Abs(p.x - At.x) &lt; 60 &amp;&amp; Mathf.Abs(p.z - At.z) &lt; 120;
+        public static Vector3 Wake =&gt; At + new Vector3(0, 14f, -40f);          // #071 top of the frozen tower, she&#x27;s curled asleep
+        public static Vector3 SquareFog =&gt; At + new Vector3(0, 0, -10f);       // #093 deepest fog, by the pale fountain
+        public static Vector3 Crack =&gt; At + new Vector3(8f, 0, 30f);           // #101-#104 the ravine crack
+        public static Vector3 Hollow =&gt; Crack + new Vector3(4f, 0, 6f);        // #104a S3, her bell drawing
+        public static Vector3 Window =&gt; At + new Vector3(0, 1.2f, 80f);        // #107b kitchen window from outside
+        public static GameObject Root;
+        /// &lt;summary&gt;Echo spots: each plays a REAL old clip and lights a gold thread to the next. strong = has her NAME (brighter, pushes fog further).&lt;/summary&gt;
+        public struct Echo { public Vector3 at; public Line line; public bool strong; public string flag; public System.Func&lt;bool&gt; show; }
+        public static readonly List&lt;Echo&gt; Echoes = new List&lt;Echo&gt;();
+        /// &lt;summary&gt;Silver fog patches (centre, radius). Inside: her light dims, name loses letters. Not a monster, never chases.&lt;/summary&gt;
+        public static readonly List&lt;(Vector3 at, float r)&gt; Fog = new List&lt;(Vector3, float)&gt;();
+        public static void Build() { if (Root) return; Root = new GameObject(&quot;Between&quot;); Root.transform.position = At; } // TODO(build): the 4 zones, pale; gold thread line renderer
+    }
+
+    public partial class Story
+    {
+        static Line O7(string t, string n) =&gt; new Line(&quot;Boo&quot;, t, &quot;o_c7_&quot; + n);
+        /// &lt;summary&gt;True while the player IS Boo (#076-#143). Hides the hero, HUD shows &quot;BEA&quot;, one button: BONG.&lt;/summary&gt;
+        public static bool AsBoo7;
+        /// &lt;summary&gt;#104b: replaying Act III as her memory from the chalkboard. No story flags change, no double rewards, ends at the window.&lt;/summary&gt;
+        public static bool BetweenReplay7;
+        int booLetters7 = 3; int lastEcho7 = -1; float fogTimer7;
+        static string BooName7(int n) =&gt; n &gt;= 3 ? &quot;BEA&quot; : n == 2 ? &quot;BE_&quot; : n == 1 ? &quot;B__&quot; : &quot;___&quot;;
+
+        // ---------------- the switch (#070-#078a) ----------------
+
+        public IEnumerator Between7()
+        {
+            var s = App.Save; SceneIn(); Mark(&quot;c7_between&quot;);
+            Between.Build(); SetupEchoes7();
+            // #070: black, then WHITE. No music. The very end of a great BONG, held.
+            Music.Want(null); yield return UI.I.Fade(1, 0.1f);
+            Sfx.Play(&quot;bong&quot;, 0.5f, 1f); // TODO(build): the Hour Bell clip, tail only, held (a long reverb tail)
+            UI.I.Flash(Color.white, 1.4f); // TODO(build): full white screen fade helper
+            if (!BetweenReplay7) { Step = C7Between; App.Persist(); }
+            // #071: pink-silver sky, stones hanging still, a small glow curled up asleep in the middle
+            BooMode7(true); Player.I.Teleport(Between.Wake, 0);
+            yield return Cut(Between.Wake + new Vector3(3f, 2f, -4f), Between.Wake); yield return UI.I.Fade(0, 2.0f); Mark(&quot;c7_hanging&quot;);
+            yield return new WaitForSeconds(2.0f);
+            // #072: the glow uncurls. Two little hands. She looks round.
+            yield return Talk(O7(&quot;...Hello?&quot;, &quot;073&quot;), O7(&quot;...Bong?&quot;, &quot;074&quot;));
+            Sfx.Play(&quot;bong&quot;, 0.18f, 1.8f); // #075 a tiny ring, the stones hum back. TODO(build): ripple vfx
+            // #076: control switches to Boo. Her name where the hero&#x27;s usually is: BEA. No title card yet.
+            yield return Talk(O7(&quot;Okay. Rule one. Don&#x27;t be scared.&quot;, &quot;077&quot;), O7(&quot;Rule two... I&#x27;ll think of rule two later.&quot;, &quot;078&quot;));
+            SceneOut();
+            // #078a: after she first moves, a small corner title. Done in BooTick7.
+        }
+
+        void SetupEchoes7()
+        {
+            var s = App.Save; Between.Echoes.Clear(); Between.Fog.Clear(); var A = Between.At;
+            void E(Vector3 o, Line l, bool strong, string f, System.Func&lt;bool&gt; show = null) =&gt; Between.Echoes.Add(new Between.Echo { at = A + o, line = l, strong = strong, flag = f, show = show });
+            // Echoes REUSE the real recorded clips (same line ids as Ch5/Ch6), so the voice is exactly what the player heard then.
+            E(new Vector3(0, 7f, -32f), new Line(&quot;Kit&quot;, &quot;BEA! Bea, come back down here!&quot;, &quot;k_c5_163&quot;), true, &quot;e084&quot;);                    // #084
+            E(new Vector3(-4f, 0, -14f), new Line(Name, &quot;Yes. Her name is Bea. We called her Boo.&quot;, &quot;h_c5_193b&quot;), true, &quot;e088&quot;);          // #088
+            E(new Vector3(4f, 0, -16f), new Line(&quot;Crumb&quot;, &quot;Thank you, Bea.&quot;, &quot;c_c5_194b&quot;), true, &quot;e090&quot;);                                // #090
+            E(new Vector3(-6f, 0, -8f), new Line(&quot;Mrs. Wren&quot;, &quot;Bea.&quot;, &quot;w_c5_194a&quot;), true, &quot;e090a&quot;,
+                () =&gt; s.Has(&quot;c2_wren_scene&quot;) &amp;&amp; (!s.Has(&quot;wren_bitten&quot;) || s.Has(&quot;wren_apology&quot;)));                                        // #090a only if she said it in Ch5
+            E(new Vector3(5f, 0, -6f), new Line(&quot;Pip&quot;, &quot;Bye, Boo.&quot;, &quot;p_c5_194c&quot;), false, &quot;e091&quot;);                                        // #091
+            E(new Vector3(6f, 0, 26f), new Line(&quot;Kit&quot;, &quot;She&#x27;d have gone in there. And come back out and said it was full of spiders.&quot;, &quot;k_c6_101&quot;), false, &quot;e101&quot;); // #101
+            E(new Vector3(-3f, 0, 66f), new Line(&quot;Mittens&quot;, &quot;There&#x27;s room for both.&quot;, &quot;m_c5_200&quot;), false, &quot;e106&quot;);                       // #106
+            E(new Vector3(3f, 0, 72f), new Line(&quot;Mittens&quot;, &quot;It was nice when this house was full.&quot;, &quot;m_c6_174&quot;), false, &quot;e107&quot;);         // #107
+            // fog: a few patches in each zone; the square&#x27;s deepest patch (#093) is scripted, see Tick
+            Between.Fog.Add((A + new Vector3(-3f, 9f, -28f), 3f)); Between.Fog.Add((Between.SquareFog, 5f)); Between.Fog.Add((A + new Vector3(0, 0, 20f), 4f)); Between.Fog.Add((A + new Vector3(-4f, 0, 60f), 3.5f));
+        }
+
+        void BooMode7(bool on)
+        {   // TODO(build): the real swap. Hide the hero fig, drive a Boo-shaped avatar with Player movement:
+            // float (up/down too), pass through walls/stones/hedges (no colliders), glow, can&#x27;t touch, can&#x27;t fight.
+            // HUD: hero name -&gt; BooName7(booLetters7); action buttons -&gt; one BONG button; quick wheel hidden.
+            AsBoo7 = on; booLetters7 = 3; lastEcho7 = -1;
+            if (Boo.I) Boo.I.gameObject.SetActive(!on);
+        }
+
+        /// &lt;summary&gt;BONG: wakes echoes in range, pushes fog back for a moment. From the player&#x27;s one button while AsBoo7.&lt;/summary&gt;
+        public void Bong7()
+        {
+            var pos = Player.I.transform.position; Sfx.Play(&quot;bong&quot;, 0.25f, 1.6f); fogTimer7 = 2.5f; // fog pushed back
+            for (int i = 0; i &lt; Between.Echoes.Count; i++)
+            {
+                var e = Between.Echoes[i]; if (e.show != null &amp;&amp; !e.show()) continue;
+                if ((e.at - pos).sqrMagnitude &gt; 4f * 4f) continue;
+                if (inBongScene7) return;
+                StartCoroutine(EchoPlay7(i)); return;
+            }
+            if (squareStuck7) squareBongs7++;
+        }
+        bool inBongScene7, squareStuck7; int squareBongs7;
+
+        IEnumerator EchoPlay7(int i)
+        {
+            inBongScene7 = true; var e = Between.Echoes[i]; var heard = App.Save.Has(&quot;c7_&quot; + e.flag);
+            yield return Talk(e.line); booLetters7 = 3; lastEcho7 = i;
+            // TODO(build): gold thread from e.at toward the next echo/exit; strong = brighter, bigger fog push
+            if (!heard &amp;&amp; !BetweenReplay7) App.Save.Set(&quot;c7_&quot; + e.flag);
+            switch (e.flag)
+            {
+                case &quot;e084&quot;: yield return Talk(O7(&quot;Kit? KIT! I&#x27;m coming! I&#x27;m... ...I&#x27;m coming SLOWLY!&quot;, &quot;085&quot;)); break;
+                case &quot;e088&quot;: yield return Talk(O7(&quot;That&#x27;s me! Both of them are me!&quot;, &quot;089&quot;)); break;
+                case &quot;e091&quot;: yield return Talk(O7(&quot;Not bye! Not bye, Pip! ...Hang on, Pip.&quot;, &quot;092&quot;)); break;
+                case &quot;e101&quot;: StartCoroutine(Spiders7()); break;
+                case &quot;e107&quot;: Sfx.Play(&quot;purr&quot;, 0.25f, 1f); UI.I.Toast(&quot;Very quiet purring, from the kitchen.&quot;, 2.5f); break; // #107a
+            }
+            inBongScene7 = false;
+        }
+
+        IEnumerator Spiders7()
+        {   // #102-#104
+            yield return Talk(O7(&quot;I WOULD have!&quot;, &quot;102&quot;));
+            // #103: she floats straight into the crack, a moment, floats back out. TODO(build): auto-float in and out
+            yield return new WaitForSeconds(1.4f);
+            yield return Talk(O7(&quot;It IS full of spiders. Ghost spiders. ...They were very polite.&quot;, &quot;104&quot;));
+        }
+
+        // ---------------- tick: fog, letters, the scripted fountain, S3, the window ----------------
+
+        bool titled7, squareDone7, s3Seen7;
+        bool BooTick7()
+        {
+            if (!AsBoo7) return false; var pos = Player.I.transform.position; var s = App.Save;
+            if (!titled7 &amp;&amp; Player.I.Moving) { titled7 = true; UI.I.Corner(&quot;THE WORLD BETWEEN MOMENTS&quot;, 4f); } // #078a TODO(build): small corner title
+            if (fogTimer7 &gt; 0) fogTimer7 -= Time.deltaTime;
+            bool inFog = false; foreach (var f in Between.Fog) if ((f.at - pos).sqrMagnitude &lt; f.r * f.r) inFog = true;
+            // #093-#098: SCRIPTED. The deepest square fog overrides the reset: she can&#x27;t drift back; only the Tuesday reading saves her.
+            if (!squareDone7 &amp;&amp; (Between.SquareFog - pos).sqrMagnitude &lt; 4.5f * 4.5f &amp;&amp; s.Has(&quot;c7_e088&quot;)) { StartCoroutine(Fountain7()); squareDone7 = true; return true; }
+            if (inFog &amp;&amp; fogTimer7 &lt;= 0) { letterLoss7 += Time.deltaTime; if (letterLoss7 &gt; 1.6f) { letterLoss7 = 0; booLetters7--; } }
+            else { letterLoss7 = 0; if (booLetters7 &lt; 3 &amp;&amp; NearEcho7(pos)) booLetters7 = 3; }
+            UI.I.SetHeroName(BooName7(booLetters7)); // TODO(build)
+            if (booLetters7 &lt;= 0)
+            {   // #081: drift back to the last echo. Never &quot;game over&quot;.
+                booLetters7 = 3; var back = lastEcho7 &gt;= 0 ? Between.Echoes[lastEcho7].at : Between.Wake;
+                Player.I.Teleport(back + Vector3.up * 0.5f, 0); UI.I.Toast(&quot;She drifts back to the last thing she remembers.&quot;, 2.2f);
+            }
+            if (!s3Seen7 &amp;&amp; (Between.Hollow - pos).sqrMagnitude &lt; 2f * 2f) { s3Seen7 = true; StartCoroutine(BellDrawing7()); return true; }
+            if ((Between.Window - pos).sqrMagnitude &lt; 1.6f * 1.6f) { StartCoroutine(BetweenReplay7 ? ReplayEnd7() : Reunion7()); return true; }
+            return false;
+        }
+        float letterLoss7;
+        bool NearEcho7(Vector3 pos) { foreach (var e in Between.Echoes) if ((e.at - pos).sqrMagnitude &lt; 5f * 5f) return true; return false; }
+
+        IEnumerator Fountain7()
+        {
+            SceneIn(); booLetters7 = 1; UI.I.SetHeroName(BooName7(1)); Mark(&quot;c7_fountain&quot;);
+            yield return Talk(O7(&quot;I&#x27;m... I&#x27;m B... I&#x27;m...&quot;, &quot;094&quot;));
+            // #095: she bongs (the player presses it). Nothing. Again, smaller. TODO(build): hand control back just for the button, wait for 2 presses
+            SceneOut(); squareStuck7 = true; squareBongs7 = 0;
+            while (squareBongs7 &lt; 2) yield return null;
+            squareStuck7 = false; SceneIn();
+            // #096: tonight&#x27;s reading, from the hill: REUSE tonight&#x27;s clip h_c7_017 (same as #017)
+            yield return Talk(new Line(Name, &quot;Beatrice Hollis. Bea. Six. Likes bells. Laughs at everything.&quot;, &quot;h_c7_017&quot;));
+            booLetters7 = 3; UI.I.SetHeroName(&quot;BEA&quot;); fogTimer7 = 999f; // #097: letters back all at once; the square&#x27;s fog pulls back like a tide. TODO(build): fog recede vfx
+            yield return Talk(O7(&quot;That&#x27;s my PAGE. They&#x27;re reading my page. On a TUESDAY.&quot;, &quot;098&quot;));
+            // #099: a loop in the air; the thread runs north toward the hill
+            yield return new WaitForSeconds(1.0f); fogTimer7 = 0; Between.Fog.RemoveAll(f =&gt; f.at == Between.SquareFog);
+            SceneOut();
+            // #100 names_returned: Jasper&#x27;s fiddle tune is the thread through zone C; names_kept: the three dim lights drift beside her. TODO(build)
+        }
+
+        IEnumerator BellDrawing7()
+        {   // #104a S3 (secret). Drawing if c5_s1, else a tiny brass bell. Once, ever.
+            var s = App.Save;
+            if (s.Has(&quot;c5_s1&quot;)) yield return Talk(O7(&quot;I drew that! A long, long time ago!&quot;, &quot;104a&quot;));
+            else yield return Talk(O7(&quot;Still can&#x27;t. One day.&quot;, &quot;104c&quot;)); // no drawing found in Ch5: a tiny brass bell she can&#x27;t touch. Either way it lights an extra bit of thread.
+            if (!s.Has(&quot;c7_s3_drawing&quot;)) { s.Set(&quot;c7_s3_drawing&quot;); App.Persist(); UI.I.Toast(&quot;Secret found! Boo&#x27;s bell drawing.&quot;, 3f); }
+        }
+
+        // ---------------- THE REUNION (#108-#144) ----------------
+
+        IEnumerator Reunion7()
+        {
+            SceneIn(); var s = App.Save; Mark(&quot;c7_window&quot;);
+            // #107b-#108: through the glass, IN COLOUR. Colours rush back. Real lamplight. She&#x27;s a bit fainter (smaller glow).
+            yield return UI.I.Fade(1, 0.5f);
+            Player.I.Teleport(SillAt + new Vector3(0, 0.3f, -0.6f), 0); SillMittens(true);
+            { var mf = mittens.GetComponentInChildren&lt;Fig&gt;(); if (mf) { mf.Sit = false; mf.Curl = true; } }
+            DayNight.SkipTo(0.98f); // night. TODO(build): phase
+            s.Set(&quot;boo_home&quot;); App.Persist(); // helper slot + old upgrades back quietly, no popup yet. TODO(build): Boo upgrades restore, fainter glow
+            yield return Cut(SillAt + new Vector3(-1.2f, 0.5f, -1.2f), SillAt + Vector3.up * 0.2f); yield return UI.I.Fade(0, 1.2f);
+            // #109: she floats down to the sill; Mittens asleep in the middle of the cushion. Boo looks at her for a while.
+            yield return new WaitForSeconds(2.2f);
+            yield return Talk(O7(&quot;That&#x27;s my spot.&quot;, &quot;110&quot;));
+            // #111: Mittens opens her eyes. Doesn&#x27;t move. Silence. A long one. HOLD IT. No music.
+            yield return new WaitForSeconds(Hold(3.0f, 1.0f)); Mark(&quot;c7_hold&quot;);
+            yield return Talk(M7(&quot;Well. I was keeping it warm.&quot;, &quot;112&quot;));
+            // #113: Boo throws herself at Mittens and goes straight through her. Fur stands up all over. TODO(build): puff fur anim
+            Sfx.Play(&quot;whoosh&quot;, 0.3f, 1.4f); yield return new WaitForSeconds(0.8f);
+            yield return Talk(M7(&quot;Cold. Very cold.&quot;, &quot;114a&quot;));
+            yield return new WaitForSeconds(0.9f);
+            yield return Talk(M7(&quot;...Do it again.&quot;, &quot;114b&quot;));
+            Sfx.Play(&quot;whoosh&quot;, 0.3f, 1.5f); yield return new WaitForSeconds(0.9f); // #115
+            yield return Talk(M7(&quot;Go on, little one. Go wake our sleepy vampire. Before I do something embarrassing.&quot;, &quot;116&quot;));
+            SceneOut(); UI.I.Toast(&quot;Float to the coffin and BONG.&quot;, 3f);
+            reunionStep7 = 1; // #117: still Boo. Bong at the coffin -&gt; Wake7
+        }
+        int reunionStep7;
+
+        /// &lt;summary&gt;Called by Bong7 when AsBoo7 and reunionStep7==1 near the coffin, or ==2 near Kit&#x27;s bed.&lt;/summary&gt;
+        public bool ReunionBong7()
+        {
+            var pos = Player.I.transform.position;
+            if (reunionStep7 == 1 &amp;&amp; (World.CoffinSpot - pos).sqrMagnitude &lt; 2.2f * 2.2f) { reunionStep7 = 0; StartCoroutine(Wake7()); return true; }
+            if (reunionStep7 == 2 &amp;&amp; (KitBed7 - pos).sqrMagnitude &lt; 2.2f * 2.2f) { reunionStep7 = 0; StartCoroutine(KitWakes7()); return true; }
+            return false;
+        }
+        static Vector3 KitBed7 =&gt; World.KitHouse + new Vector3(1.2f, 3.2f, 0.8f); // TODO(build): Kit&#x27;s house upstairs room (new small interior: window lamp, bed, Kit in his dad&#x27;s coat)
+
+        IEnumerator Wake7()
+        {   // #118-#127
+            SceneIn(); Mark(&quot;c7_wake&quot;);
+            // TODO(build): coffin lid creaks open; hero (a separate HeroFig, since the player is Boo) sits up half asleep
+            yield return Cut(World.CoffinSpot + new Vector3(1.6f, 1.4f, -1.8f), World.CoffinSpot + Vector3.up * 0.8f);
+            Sfx.Play(&quot;creak&quot;, 0.4f, 1f); yield return new WaitForSeconds(1.0f);
+            yield return Talk(H7(&quot;...Bea?&quot;, &quot;119&quot;), O7(&quot;HI! I got lost. Really, really lost. But I found you!&quot;, &quot;120&quot;),
+                H7(&quot;How did you...&quot;, &quot;121&quot;), O7(&quot;I kept hearing everybody say my name. You were all REALLY loud.&quot;, &quot;122&quot;));
+            // #123: hero reaches to hug her, falls halfway out of the coffin straight through her. Boo laughs so hard she goes upside down.
+            // The hero laughs too. LET THIS RUN: the happiest moment in the chapter.
+            Sfx.Play(&quot;thud&quot;, 0.35f, 1.2f); yield return new WaitForSeconds(Hold(3.5f, 1.2f)); Mark(&quot;c7_laugh&quot;); // TODO(build): fall anim, Boo upside-down spin, both laughing sfx
+            yield return Talk(H7(&quot;You came back.&quot;, &quot;124&quot;), O7(&quot;I missed you. And Kit. And Mittens. Mostly Mittens. Don&#x27;t tell Mittens.&quot;, &quot;125&quot;),
+                M7(&quot;I heard that.&quot;, &quot;126&quot;), O7(&quot;Where&#x27;s Kit? Can I get Kit? I&#x27;m going to get Kit.&quot;, &quot;127&quot;));
+            SceneOut(); reunionStep7 = 2;
+            UI.I.Toast(&quot;Float across the sleeping town to Kit&#x27;s house (a lamp in an upstairs window).&quot;, 3.5f); // #128
+        }
+
+        IEnumerator KitWakes7()
+        {   // #129-#138
+            SceneIn(); Mark(&quot;c7_kitbed&quot;);
+            yield return Cut(KitBed7 + new Vector3(1.4f, 1.0f, -1.6f), KitBed7);
+            yield return Talk(O7(&quot;Kit. Kit. KIT.&quot;, &quot;129&quot;), K7(&quot;Mittens, if that&#x27;s you, I&#x27;m not getting up.&quot;, &quot;130&quot;), O7(&quot;It&#x27;s not Mittens. It&#x27;s ME.&quot;, &quot;131&quot;));
+            yield return new WaitForSeconds(0.6f); // #132 sits up very fast, stares
+            yield return Talk(K7(&quot;...Bea?&quot;, &quot;133&quot;), O7(&quot;You said it AGAIN!&quot;, &quot;134&quot;), K7(&quot;Don&#x27;t make it a whole thing.&quot;, &quot;135&quot;), O7(&quot;It IS a whole thing!&quot;, &quot;136&quot;));
+            // #137: Kit laughs, then goes quiet, rubs his eyes with his sleeve, laughs again. TODO(build): anim sequence
+            yield return new WaitForSeconds(Hold(2.8f, 1.0f));
+            yield return Talk(K7(&quot;Hey, Bea.&quot;, &quot;138&quot;));
+            // #139: cut back to the manor. Three in the morning. Kit in his chair in his coat over his pyjamas. Boo upside down. Mittens pretending to sleep.
+            yield return UI.I.Fade(1, 0.6f); BooMode7(false);
+            Player.I.Teleport(World.ChairSpot + new Vector3(-1.2f, 0, -0.4f), 30); kit.gameObject.SetActive(true); Put(kit, World.ChairSpot + new Vector3(1.4f, 0, 0.6f), 270);
+            if (Boo.I) { Boo.I.gameObject.SetActive(true); } // TODO(build): Boo upside-down float near the table
+            yield return Cut(World.ChairSpot + new Vector3(0, 1.8f, -3f), World.ChairSpot + Vector3.up * 0.8f); yield return UI.I.Fade(0, 0.8f); Mark(&quot;c7_3am&quot;);
+            yield return Talk(O7(&quot;...and it was all white, and the stones were just HANGING there, and there was fog, and the spiders were polite, and then I heard you reading my page!&quot;, &quot;140&quot;),
+                H7(&quot;You heard that?&quot;, &quot;141&quot;), O7(&quot;It was the best bit.&quot;, &quot;142&quot;));
+            // #143: control back to the hero. Helper slot lit, rescue works again. Small banner.
+            var s = App.Save; s.Set(&quot;c7_reunion&quot;); Step = C7Home; App.Persist();
+            UI.I.Banner(&quot;BEA IS BACK&quot;); // TODO(build): small banner helper; Boo rescue (&quot;I&#x27;ll glow at you.&quot;) re-enabled via boo_home
+            // #144: sky goes grey, Boo yawns (ghosts fade at dawn), settles on the sill against Mittens. Mittens doesn&#x27;t move over, doesn&#x27;t push her off.
+            DayNight.SkipTo(0.2f); yield return Cut(SillAt + new Vector3(-1.3f, 0.6f, -1.3f), SillAt + Vector3.up * 0.2f); Mark(&quot;c7_dawn_sill&quot;);
+            yield return new WaitForSeconds(2.5f);
+            SceneOut();
+            if (Capped7(C7Home)) UI.I.Toast(&quot;Chapter 7 continues in the next update!&quot;, 4f);
+        }
+
+        // ---------------- #104b: the replay from the chalkboard ----------------
+
+        public IEnumerator BetweenReplayStart7()
+        {   // &quot;Want to see where I was?&quot; Memory only: no flags, no rewards except S3 if missed; ends at the window glass.
+            BetweenReplay7 = true; titled7 = squareDone7 = s3Seen7 = false; yield return Between7();
+        }
+        IEnumerator ReplayEnd7()
+        {
+            SceneIn(); yield return UI.I.Fade(1, 0.8f); BooMode7(false); BetweenReplay7 = false;
+            Player.I.Teleport(Workshop.LessonBoard + new Vector3(0, 0, -1.4f), 0); // back to the chalkboard (#150 board is in the workshop)
+            if (Boo.I) Boo.I.gameObject.SetActive(true);
+            yield return UI.I.Fade(0, 0.6f); SceneOut();
+        }
+    }
+}
+</pre><h2>Chapter7End.cs</h2><pre>// STAGED FILE, NOT COMPILED (written 12-13 beside the game, not in it). Build chat: copy to Assets/Scripts after Ch6 ships.
+// &quot;TODO(build)&quot; = an API, model or fight system not checked from this side.
+using System.Collections;
+using UnityEngine;
+
+namespace Moonberry
+{
+    /// &lt;summary&gt;
+    /// Ch7 Act IV to the end (#145-#241) + secrets S1/S2. The next evening in town (BOO IS BACK, optional), the workshop
+    /// chalkboard WHERE THE RINGING GOES, the barred door (shadow-push), the Memory Guardian, Elias and the last lesson, home.
+    /// RULES: Mittens says &quot;Bea&quot; ONLY at #238. No hint Boo will leave again. No hint Thomas could come back (#159a).
+    /// &lt;/summary&gt;
+    public partial class Story
+    {
+        static Line E7(string t, string n) =&gt; new Line(&quot;Elias&quot;, t, &quot;e_c7_&quot; + n);
+        static Line Gu7(string t, string n) =&gt; new Line(&quot;Memory Guardian&quot;, t, &quot;gu_c7_&quot; + n);
+        static Line B7(string t, string n) =&gt; new Line(&quot;Mrs. Bellweather&quot;, t, &quot;b_c7_&quot; + n);
+        static Line Cr7(string t, string n) =&gt; new Line(&quot;Crumb&quot;, t, &quot;c_c7_&quot; + n);
+        static Line T7(string t, string n) =&gt; new Line(&quot;Madame Tatter&quot;, t, &quot;t_c7_&quot; + n);
+        static Line P7(string t, string n) =&gt; new Line(&quot;Pip&quot;, t, &quot;p_c7_&quot; + n);
+        static Line Y7(string t, string n) =&gt; new Line(&quot;The Mayor&quot;, t, &quot;y_c7_&quot; + n);
+        static Line R7(string t, string n) =&gt; new Line(&quot;Old Ratwick&quot;, t, &quot;r_c7_&quot; + n);
+        static Line W7(string t, string n) =&gt; new Line(&quot;Mrs. Wren&quot;, t, &quot;w_c7_&quot; + n);
+        static bool WrenOk7 =&gt; App.Save.Has(&quot;c2_wren_scene&quot;) &amp;&amp; (!App.Save.Has(&quot;wren_bitten&quot;) || App.Save.Has(&quot;wren_apology&quot;));
+        static bool BooBack7 =&gt; App.Save != null &amp;&amp; App.Save.Has(&quot;boo_home&quot;);
+
+        // ---------------- boot (call from Ch7Boot) ----------------
+
+        public static void Ch7EndBoot()
+        {
+            if (!I) return;
+            foreach (var (id, text) in new[] {
+                (&quot;boohelper&quot;, &quot;BOO! Boo pops up in front of small enemies and shouts. They jump and run for a few seconds.&quot;),
+                (&quot;moonsong&quot;, &quot;The Moth and the Moon: sing it once a fight to calm lost creatures, heal friends a little, and stop forgetting. It opens Grandma&#x27;s moon-locks too.&quot;),
+                (&quot;stillminute&quot;, &quot;Still Minute: once a fight, everything but you and your friends stops for a few seconds. Outside fights, hold a moving thing still.&quot;) })
+                if (!Guide.All.Exists(t =&gt; t.id == id)) Guide.All.Add((id, text));
+            bool town() =&gt; !Cutscene &amp;&amp; BooBack7 &amp;&amp; World.InTown(Player.I.transform.position);
+            // #146 optional town talks: each once, never forced. TODO(build): put each Spot on that NPC&#x27;s real position
+            Talk1(&quot;c7_t_bell&quot;, &quot;Mrs. Bellweather&quot;, () =&gt; town(), B7(&quot;Well, I&#x27;ll be. Look at you. You&#x27;ll be wanting a bun for her. I know, I know. She can&#x27;t eat it. I&#x27;m making one anyway.&quot;, &quot;146a&quot;));
+            Talk1(&quot;c7_t_crumb&quot;, &quot;Crumb&quot;, () =&gt; town(), App.Save != null &amp;&amp; App.Save.Has(&quot;supper_filled&quot;) ? Cr7(&quot;Oh! You&#x27;re back! We still have your place at the table.&quot;, &quot;146b1&quot;) : Cr7(&quot;Oh! You&#x27;re back! I have to tell the King!&quot;, &quot;146b2&quot;));
+            Talk1(&quot;c7_t_tatter&quot;, &quot;Madame Tatter&quot;, () =&gt; town(), T7(&quot;My cousins said a little light came home last night, dear. I said, moths will say anything. Well. Not this time.&quot;, &quot;146c&quot;));
+            Talk1(&quot;c7_t_pip&quot;, &quot;Pip&quot;, () =&gt; town(), P7(&quot;Boo!&quot;, &quot;146d1&quot;), P7(&quot;I said bye. I&#x27;m taking it back.&quot;, &quot;146d2&quot;), O7(&quot;You&#x27;re allowed.&quot;, &quot;146e&quot;));
+            Talk1(&quot;c7_t_mayor&quot;, &quot;The Mayor&quot;, () =&gt; town(), Y7(&quot;Welcome back. Officially. Is that... is a ghost official? I&#x27;ll check.&quot;, &quot;146g&quot;));
+            Talk1(&quot;c7_t_rat&quot;, &quot;Old Ratwick&quot;, () =&gt; town(), R7(&quot;You again. If you&#x27;re buying, welcome. ...You can&#x27;t buy. Welcome anyway.&quot;, &quot;146h&quot;));
+            Talk1(&quot;c7_t_wren&quot;, &quot;Mrs. Wren&quot;, () =&gt; town() &amp;&amp; WrenOk7, W7(&quot;Oh, look at you, dear. Mind the sun.&quot;, &quot;146i&quot;), O7(&quot;I always mind the sun. The sun never minds me.&quot;, &quot;146j&quot;));
+            Talk1(&quot;c7_t_scarf&quot;, &quot;Madame Tatter&#x27;s tiny scarf&quot;, () =&gt; town(), O7(&quot;I still look lovely just as I am?&quot;, &quot;146k1&quot;), T7(&quot;Even more so, dear.&quot;, &quot;146k2&quot;));
+            // #146l rabbit, #146n Mittens&#x27; bowl, #146m kettle (only after #148): in the manor/workshop
+            bool home() =&gt; !Cutscene &amp;&amp; BooBack7 &amp;&amp; World.InManor(Player.I.transform.position);
+            if (App.Save != null &amp;&amp; App.Save.Has(&quot;shadows_released&quot;))
+                Talk1(&quot;c7_t_rabbit&quot;, &quot;The brown rabbit&quot;, () =&gt; home(), O7(&quot;It&#x27;s looking at me.&quot;, &quot;146l1&quot;), H7(&quot;It&#x27;s a rabbit.&quot;, &quot;146l2&quot;), O7(&quot;It&#x27;s looking at me LIKE a rabbit.&quot;, &quot;146l3&quot;));
+            Talk1(&quot;c7_t_bowl&quot;, &quot;Mittens&#x27; bowl&quot;, () =&gt; home(), M7(&quot;Thank you.&quot;, &quot;146n&quot;)); // Boo floats into the bowl, Mittens looks, Boo floats out. TODO(build): the float
+            Talk1(&quot;c7_t_kettle&quot;, &quot;The kettle with legs&quot;, () =&gt; !Cutscene &amp;&amp; BooBack7 &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; App.Save.Has(&quot;c7_kettle&quot;),
+                O7(&quot;I&#x27;m tea.&quot;, &quot;146m1&quot;), M7(&quot;You&#x27;re not tea.&quot;, &quot;146m2&quot;), O7(&quot;I was soup once.&quot;, &quot;146m3&quot;), M7(&quot;We&#x27;ve been over this.&quot;, &quot;146m4&quot;));
+            // the story path
+            Spot.Add(&quot;Where the ringing goes&quot;, Workshop.LessonBoard + new Vector3(-3f, 0, -2f), 1.3f, () =&gt; I.StartCoroutine(I.RingingBoard7()),
+                () =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; App.Save.step == C7Down &amp;&amp; App.Save.Has(&quot;c7_kettle&quot;) &amp;&amp; !App.Save.Has(&quot;c7_ringing&quot;));
+            Spot.Add(&quot;Want to see where I was?&quot;, Workshop.LessonBoard + new Vector3(-3f, 0, -2f), 1.3f, () =&gt; I.StartCoroutine(I.BetweenReplayStart7()),
+                () =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; App.Save.Has(&quot;ch7_done&quot;)); // #104b, free play only
+            Spot.Add(&quot;The round door&quot;, Workshop.RoundDoor, 1.6f, () =&gt; I.StartCoroutine(I.DoorAgain7()),
+                () =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; App.Save.step == C7Down &amp;&amp; App.Save.Has(&quot;c7_ringing&quot;));
+            // secrets
+            Spot.Add(&quot;Grandma&#x27;s reading nook&quot;, Workshop.Benches + new Vector3(-7f, 0, 1f), 1.2f, () =&gt; I.StartCoroutine(I.Nook7()),
+                () =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; !App.Save.Has(&quot;c7_s1_nook&quot;));
+            Spot.Add(&quot;Pencil marks on the door frame&quot;, Workshop.StairFoot + new Vector3(1.2f, 0, 0.6f), 1.0f, () =&gt; I.StartCoroutine(I.HeightMarks7()),
+                () =&gt; !Cutscene &amp;&amp; Workshop.In(Player.I.transform.position) &amp;&amp; !App.Save.Has(&quot;c7_s2_marks&quot;));
+        }
+        static void Talk1(string flag, string label, System.Func&lt;bool&gt; when, params Line[] lines)
+        {   // TODO(build): position per NPC; Spot.Add(label, npcPos, 1.4f, ...)
+            Spot.Add(label, Vector3.zero, 1.4f, () =&gt; { App.Save.Set(flag); App.Persist(); I.StartCoroutine(I.Talk(lines)); }, () =&gt; when() &amp;&amp; !App.Save.Has(flag));
+        }
+
+        // ---------------- #145-#149: next evening, down again ----------------
+        // Set by the Ch7Tick: when step == C7Home and it&#x27;s evening again -&gt; Step = C7Down, toast &quot;Grandma&#x27;s workshop: take Boo down.&quot;
+        // #146o: BOO! helper move unlocks with boo_home (TODO(build): Helpers: pop-up shout, small enemies flee 3s; rare &quot;Baa. I mean, boo.&quot;)
+        // #146p ambient barks in free play (TODO(build) Boo bark list): &quot;Spiders. Polite ones.&quot;, wrong firefly counts, &quot;bong&quot; at clocks, the sill argument.
+
+        public IEnumerator BooDownstairs7()
+        {   // #147-#149, first time down with Boo
+            if (App.Save.Has(&quot;c7_kettle&quot;)) yield break; SceneIn(); Mark(&quot;c7_boo_down&quot;);
+            yield return Cut(Workshop.StairFoot + new Vector3(2f, 2f, -1f), Workshop.Benches + new Vector3(2.4f, 0.8f, 0));
+            yield return Talk(O7(&quot;Ooh. OOH. Mrs. Moonberry has a kettle with LEGS.&quot;, &quot;148&quot;), M7(&quot;Don&#x27;t wind the moths.&quot;, &quot;149&quot;));
+            App.Save.Set(&quot;c7_kettle&quot;); App.Persist(); SceneOut();
+        }
+
+        // ---------------- #150-#159f: where the ringing goes ----------------
+
+        IEnumerator RingingBoard7()
+        {
+            SceneIn(); var s = App.Save; var at = Workshop.LessonBoard + new Vector3(-3f, 0, -2f);
+            Put(kit, at + new Vector3(1.2f, 0, -0.6f), 0); Put(mittens, at + new Vector3(-1.0f, 0, -0.8f), 20);
+            yield return Cut(at + new Vector3(0.6f, 1.6f, -2.6f), at + Vector3.up * 1.4f); Mark(&quot;c7_ringing&quot;);
+            yield return Talk(H7(&quot;\&quot;Between one tick and the next there&#x27;s a little gap. Things that fall in there aren&#x27;t gone. They&#x27;re only between.\&quot;&quot;, &quot;151&quot;),
+                O7(&quot;That&#x27;s where I was! She drew it!&quot;, &quot;152&quot;), K7(&quot;What was it like? Really?&quot;, &quot;153&quot;),
+                O7(&quot;White. And quiet. And you couldn&#x27;t touch anything, not even a little bit. And spiders.&quot;, &quot;154&quot;), M7(&quot;Of course there were.&quot;, &quot;155&quot;));
+            // #156: Kit is quiet a moment, looking at the board. Sad moment: keep it short, nothing sad right after.
+            yield return new WaitForSeconds(Hold(1.8f, 0.6f));
+            yield return Talk(K7(&quot;Was there anybody else in there?&quot;, &quot;157&quot;), O7(&quot;No. Just me. And the voices.&quot;, &quot;158&quot;),
+                K7(&quot;So... Dad wouldn&#x27;t be in there, then?&quot;, &quot;159&quot;),
+                M7(&quot;Oh, Kit. No. What happened to your father was different. The bell just carried her somewhere else.&quot;, &quot;159a&quot;), // &quot;her&quot;, never &quot;Bea&quot; (#159b)
+                K7(&quot;Yeah. I thought so.&quot;, &quot;159c&quot;));
+            // #159d: Boo floats down and sits on the bench next to him
+            yield return Talk(O7(&quot;I&#x27;m still good at sitting.&quot;, &quot;159e&quot;), K7(&quot;...Yeah. You are.&quot;, &quot;159f&quot;));
+            s.Set(&quot;c7_ringing&quot;); App.Persist(); SceneOut();
+        }
+
+        // ---------------- #160-#167: the barred door, again ----------------
+
+        IEnumerator DoorAgain7()
+        {
+            SceneIn(); Mark(&quot;c7_door2&quot;);
+            Sfx.Play(&quot;hum&quot;, 0.45f, 0.45f); // louder, uneven, a kettle left on too long
+            yield return Cut(Workshop.RoundDoor + new Vector3(1.8f, 1.8f, -4f), Workshop.RoundDoor + Vector3.up * 1.6f);
+            yield return Talk(O7(&quot;Want me to look?&quot;, &quot;161&quot;));
+            if (Boo.I) Boo.I.gameObject.SetActive(false); yield return new WaitForSeconds(1.4f); // #162 she floats through. A pause.
+            yield return Talk(O7(&quot;There&#x27;s a big wooden thing across the door. And a... um... somebody. A REALLY big somebody. I think it&#x27;s asleep.&quot;, &quot;163&quot;));
+            Sfx.Play(&quot;thud&quot;, 0.2f, 1.3f); yield return new WaitForSeconds(0.8f);
+            yield return Talk(O7(&quot;Nope. My hands still don&#x27;t work.&quot;, &quot;163a&quot;), H7(&quot;Can you push its shadow? Like the Supper Bell?&quot;, &quot;164&quot;), O7(&quot;...Ohhh.&quot;, &quot;165&quot;));
+            SceneOut();
+            // #166 teamwork: the hero holds a light (the jar lamp, or a moth lamp off the wall) to the crack under the door; the bar&#x27;s shadow falls on
+            // the inside wall; Boo pushes the SHADOW along, the real bar slides with it. Reuse the Ch5 Supper Bell shadow-push. TODO(build)
+            UI.I.Toast(&quot;Hold a light to the crack under the door. Then Boo can push the bar&#x27;s shadow.&quot;, 3.5f);
+        }
+        public IEnumerator DoorOpen7()
+        {   // call when the shadow-push puzzle is solved
+            SceneIn(); Sfx.Play(&quot;creak&quot;, 0.5f, 0.7f); if (Boo.I) Boo.I.gameObject.SetActive(true);
+            yield return Talk(O7(&quot;I&#x27;m VERY useful now.&quot;, &quot;167&quot;));
+            Step = C7Vault; App.Save.Set(&quot;c7_dooropen&quot;); App.Persist(); SceneOut();
+            StartCoroutine(Vault7());
+        }
+
+        // ---------------- #168-#185: the Memory Guardian ----------------
+
+        static Vector3 VaultAt =&gt; Workshop.RoundDoor + new Vector3(0, 0, 10f); // the round vault under the garden. TODO(build): roots, jar shelves all round
+        IEnumerator Vault7()
+        {
+            SceneIn(); var s = App.Save; Player.I.Teleport(VaultAt + new Vector3(0, 0, -6f), 0); BringFriends(Player.I.transform.position, 1);
+            yield return Cut(VaultAt + new Vector3(4f, 3f, -8f), VaultAt + Vector3.up * 3f); Mark(&quot;c7_vault&quot;); // TODO(build): Guardian model (portrait-memory-guardian), silver leaking between plates
+            yield return Talk(M7(&quot;Grandma built it to keep her memories safe. She didn&#x27;t want anyone taking them.&quot;, &quot;169&quot;), K7(&quot;Anyone like who? ...Oh.&quot;, &quot;170&quot;));
+            // #171: it lifts its head; jar lights flicker silver
+            yield return Talk(Gu7(&quot;WHO... ARE... YOU?&quot;, &quot;172&quot;), H7(&quot;It&#x27;s me. Her little bat.&quot;, &quot;173&quot;), Gu7(&quot;I... DON&#x27;T... REMEMBER... YOU.&quot;, &quot;174&quot;),
+                M7(&quot;That&#x27;s not Grandma&#x27;s light in it. That&#x27;s his.&quot;, &quot;175&quot;));
+            SceneOut();
+            // #176 FIGHT. Friend rescues on; all four help (Kit traps + sling, Mittens distracts, Boo glows).
+            //  P1 FORGETTING: coat-stand sweep (jump), umbrella shield then spin; silver splash = one power greyed FORGOTTEN a few seconds;
+            //     a friend shouts it back early (&quot;Bat Leap!&quot; Kit, &quot;Fog! Go on.&quot; Mittens, &quot;Bong!&quot; Boo for Listen). Boo&#x27;s glow marks the most-silver jar: hit it.
+            //  P2 GRANDMA&#x27;S MEMORIES: big golden pictures float round (hero small at Grandma&#x27;s table; a summer at the manor; Grandma reading on the hill;
+            //     Thomas and Kit little at the workbench). DON&#x27;T hit gold; cut the silver threads. Boo&#x27;s BOO! scatters its little silver moths.
+            //  P3: one silver knot in its chest; Boo floats INTO its chest to light it; break it.
+            // TODO(build): GuardianFight7 on the existing boss framework; when won -&gt; StartCoroutine(GuardianWon7()).
+        }
+        public IEnumerator GuardianWon7()
+        {
+            SceneIn(); var s = App.Save; Mark(&quot;c7_guardian_gold&quot;);
+            // #177: the silver goes out all at once; it sinks to its knees, slowly; jar lights go warm gold one by one
+            yield return new WaitForSeconds(Hold(2.5f, 0.8f));
+            yield return Talk(Gu7(&quot;LITTLE... BAT.&quot;, &quot;178&quot;));
+            yield return new WaitForSeconds(Hold(1.2f, 0.4f));
+            yield return Talk(Gu7(&quot;YOU... GREW.&quot;, &quot;179&quot;));
+            // #180: the little door in its chest; on a velvet cushion, the key and a jar with a moving gold light (art item-icon-lessonjar)
+            s.Set(&quot;c7_guardian&quot;); // TODO(build): add the key (6 on kit_saved, 7 on key_secured) through the real key system
+            yield return Talk(H7(&quot;\&quot;Leave a light on for them.\&quot;&quot;, &quot;182&quot;));
+            if (KeySecured7) yield return Talk(H7(&quot;Seven. That&#x27;s all of them.&quot;, &quot;183a&quot;), K7(&quot;...Huh. I thought that&#x27;d feel bigger.&quot;, &quot;183b&quot;));
+            else yield return Talk(H7(&quot;Six. And Elias has the other one.&quot;, &quot;183&quot;));
+            yield return Talk(H7(&quot;\&quot;Lesson six, the last one. For my little bat. Play it with everyone you love in the room. And if Elias comes, let him listen too.\&quot;&quot;, &quot;185&quot;));
+            Step = C7Lesson; App.Persist();
+            yield return EliasComes7();
+        }
+
+        // ---------------- #186-#226: Elias and the last lesson ----------------
+
+        IEnumerator EliasComes7()
+        {
+            var s = App.Save; Mark(&quot;c7_elias&quot;); // TODO(build): Elias at the stair, lantern; kit_saved = the fifth key on its chain at his wrist
+            yield return Talk(E7(&quot;...You came back.&quot;, &quot;187&quot;), O7(&quot;You&#x27;re the sad man with the light.&quot;, &quot;188&quot;), E7(&quot;Nobody comes back.&quot;, &quot;189&quot;),
+                O7(&quot;I kept hearing everybody say my name. They were REALLY loud.&quot;, &quot;190&quot;));
+            yield return new WaitForSeconds(Hold(2.0f, 0.6f)); // #191 he looks at her a long time; doesn&#x27;t come closer
+            yield return Talk(M7(&quot;She did, Elias. She came back.&quot;, &quot;192&quot;));
+            yield return Talk(E7(&quot;That&#x27;s hers. The last of her lessons.&quot;, &quot;194&quot;),
+                E7(&quot;Wait, little bat. Think about it. Once you listen to that... that&#x27;s it. There isn&#x27;t another one.&quot;, &quot;195&quot;),
+                E7(&quot;But if you leave it closed, she&#x27;s still got something to tell you. I could keep it safe for you.&quot;, &quot;196&quot;),
+                K7(&quot;I still have one of Dad&#x27;s letters I haven&#x27;t opened.&quot;, &quot;197&quot;));
+            yield return new WaitForSeconds(1.2f); // #197a
+            yield return Talk(K7(&quot;I dunno. I sort of like knowing there&#x27;s another one.&quot;, &quot;197b&quot;), O7(&quot;I want to hear Mrs. Moonberry.&quot;, &quot;198&quot;), M7(&quot;It&#x27;s your lesson.&quot;, &quot;199&quot;));
+            int pick = -1; UI.I.Choice(new[] { &quot;PLAY IT TOGETHER&quot;, &quot;GIVE IT TO ELIAS&quot; }, i =&gt; pick = i); // TODO(build): the real choice UI used by Ch4/Ch5/Ch6
+            while (pick &lt; 0) yield return null;
+            if (pick == 0) yield return PlayItTogether7(); else yield return GiveToElias7();
+            // #226 common: the Guardian, gold all over, puts every jar back on its shelf, sits in the corner, lifts one garden glove to wave. Stays, hums in free play.
+            yield return new WaitForSeconds(2.0f); Mark(&quot;c7_guardian_wave&quot;);
+            yield return Home7();
+        }
+
+        IEnumerator PlayItTogether7()
+        {
+            var s = App.Save; s.Set(&quot;lesson_heard&quot;); App.Persist(); // Day Walker step TODO(build): the walker meter call used in Ch4/Ch6
+            yield return Talk(H7(&quot;She said you should listen too. Stay.&quot;, &quot;201&quot;));
+            // #202: Elias sets his lantern on a shelf, very carefully, stands apart. Kit on the Guardian&#x27;s knee, Boo on the hero&#x27;s shoulder, Mittens in front, very straight.
+            Mark(&quot;c7_listen&quot;);
+            yield return Talk(G7(&quot;Little bat. If you&#x27;re hearing this, you got all the way to lesson six, and the Guardian let you in. Good. It was always fond of you.&quot;, &quot;203&quot;),
+                G7(&quot;Is Mittens sitting? Good. This one isn&#x27;t about knocking, or leaping. It&#x27;s about missing people.&quot;, &quot;204&quot;),
+                G7(&quot;You know, little bat, sometimes I miss people so much that I don&#x27;t quite know what to do with myself.&quot;, &quot;205&quot;),
+                G7(&quot;So I make a little extra tea. Or I tell Mittens a story about them. Sometimes I even laugh.&quot;, &quot;205a&quot;),
+                G7(&quot;Missing somebody doesn&#x27;t mean you have to stop being happy. Remember that, won&#x27;t you?&quot;, &quot;205b&quot;),
+                G7(&quot;Elias. If you&#x27;re listening. Her name is June. You used to say it a hundred times a day. Go on. Just once, Elias. It&#x27;s alright.&quot;, &quot;206&quot;));
+            // #207: close on Elias; his mouth clearly makes one short name, slowly. Nobody hears it. Lantern flickers, almost gold. The player must SEE it.
+            Mark(&quot;c7_june&quot;); yield return new WaitForSeconds(Hold(3.0f, 1.0f)); // TODO(build): close-up + mouth anim + lantern flicker
+            bool book = s.Has(&quot;c5_s3_song&quot;) || s.Has(&quot;songbook&quot;); // TODO(build): the real songbook-found flag (Chapter5Sunrise.cs:367 sets c5_s3_song)
+            yield return Talk(book ? G7(&quot;And little bat. You know the moth and the moon. There&#x27;s one more verse. I never wrote it in the book. Here it is.&quot;, &quot;208&quot;)
+                                   : G7(&quot;And little bat. You know the moth and the moon. There&#x27;s one more verse. I&#x27;ve never sung it to anyone. Here it is.&quot;, &quot;208a&quot;));
+            yield return Talk(G7(&quot;Little moth, little moth, flying so high, you&#x27;ll never reach the moon in the sky. But every night, wherever you roam, the moon leaves a light to lead you home.&quot;, &quot;209&quot;)); // sung, soft, slow
+            yield return Talk(G7(&quot;That&#x27;s the ending. Now go and have a biscuit. Save me one.&quot;, &quot;210&quot;));
+            // #211: the jar&#x27;s light goes out, gently. Nobody moves.
+            yield return new WaitForSeconds(Hold(2.5f, 0.8f));
+            yield return Whisper7(&quot;Everyone goes.&quot;); // #212
+            yield return Talk(E7(&quot;...Thank you. For letting me hear her.&quot;, &quot;213&quot;), E7(&quot;I can&#x27;t. Not yet.&quot;, &quot;214&quot;));
+            // He goes back up the stair. The silver goes with him.
+            yield return new WaitForSeconds(1.2f);
+            yield return Talk(O7(&quot;He said her name. I saw.&quot;, &quot;215&quot;));
+            s.Set(&quot;power_moonsong&quot;); App.Persist();
+            UI.I.Reward(&quot;THE MOTH AND THE MOON. Sing it once a fight: lost creatures calm, friends heal a little, nobody forgets a power. It opens Grandma&#x27;s moon-locks.&quot;); // icon item-icon-moonsong
+        }
+
+        IEnumerator GiveToElias7()
+        {
+            var s = App.Save; s.Set(&quot;elias_offer_taken&quot;); s.Set(&quot;kit_wary&quot;); App.Persist(); // Night Walker step TODO(build); #225a kit_wary
+            Mark(&quot;c7_give&quot;); // #217 he takes it in both hands, like something that might spill
+            yield return Talk(E7(&quot;There. She&#x27;s still got one more thing to tell you.&quot;, &quot;218&quot;), E7(&quot;Here. A little more time. It&#x27;s all I&#x27;ve ever wanted to give anyone.&quot;, &quot;219&quot;));
+            // #220 he touches the hero&#x27;s shoulder; cold silver runs down their arm into their shadow, and stays. TODO(build): silver vfx into shadow
+            s.Set(&quot;power_stillminute&quot;); App.Persist();
+            UI.I.Reward(&quot;STILL MINUTE. Once a fight, everything but you and your friends stops for a few seconds. Outside fights, hold a moving thing still.&quot;); // icon item-icon-stillminute
+            yield return Whisper7(&quot;Keep it.&quot;); // #222a, as he goes up the stair with the jar
+            yield return Talk(O7(&quot;I wanted to hear Mrs. Moonberry.&quot;, &quot;223&quot;),
+                K7(&quot;We&#x27;ll get it back. I mean... he&#x27;s not going to make us forget her, is he?&quot;, &quot;224&quot;), M7(&quot;...It&#x27;s done. Come on.&quot;, &quot;225&quot;));
+        }
+        IEnumerator Whisper7(string t)
+        {   // at the edge of Elias&#x27;s lantern light, a little darker than the dark. Only the player hears it. Never named (Ch8 names it).
+            yield return Talk(new Line(&quot;&quot;, t, &quot;x_c7_&quot; + (t.StartsWith(&quot;Every&quot;) ? &quot;212&quot; : &quot;222a&quot;))); // TODO(build): the Ch6 forest whisper voice + style, no name plate
+        }
+
+        // ---------------- #227-#241: home ----------------
+
+        IEnumerator Home7()
+        {
+            var s = App.Save; SceneIn(); yield return UI.I.Fade(1, 0.6f);
+            DayNight.SkipTo(0.98f); Workshop.Leave(); Music.Want(null);
+            // #227: rabbit (released: brown, asleep on the doormat; absorbed: grey, under the table). Kit in his chair. Boo on the sill. Mittens in the middle of the cushion.
+            Put(kit, World.ChairSpot + new Vector3(1.4f, 0, 0.6f), 270); SillMittens(true);
+            yield return Cut(SillAt + new Vector3(-1.5f, 0.6f, -1.4f), SillAt + Vector3.up * 0.25f); yield return UI.I.Fade(0, 0.8f); Mark(&quot;c7_home&quot;);
+            yield return Talk(O7(&quot;That&#x27;s still my spot.&quot;, &quot;228&quot;));
+            // #229 EXACTLY as written: Mittens doesn&#x27;t open her eyes, shifts over exactly half a cushion
+            yield return Talk(M7(&quot;There&#x27;s room for both.&quot;, &quot;229&quot;), O7(&quot;That&#x27;s what you said about my names.&quot;, &quot;230&quot;), M7(&quot;It&#x27;s true about most things.&quot;, &quot;231&quot;));
+            // #232 Boo settles on her half. Kit gets up to go.
+            yield return Talk(K7(&quot;Night, Bea. Night, Mittens. Night.&quot;, &quot;233&quot;), O7(&quot;You said it AGAIN!&quot;, &quot;234&quot;), K7(&quot;Not a whole thing!&quot;, &quot;235&quot;));
+            kit.gameObject.SetActive(false);
+            // #236 Grandma&#x27;s book, Boo&#x27;s page: &quot;Bea came home.&quot; New page by path.
+            UI.I.Toast(s.Has(&quot;lesson_heard&quot;) ? &quot;Bea came home.\nGrandma finished the song.&quot; : &quot;Bea came home.\nElias has Grandma&#x27;s last lesson. We&#x27;ll get it back.&quot;, 4f); // TODO(build): write into Grandma&#x27;s book pages
+            yield return new WaitForSeconds(3.5f);
+            // #237 lamp out. Moonlight on the sill. The hero goes to the coffin.
+            Player.I.Teleport(World.CoffinSpot, 0); yield return Cut(SillAt + new Vector3(-1.2f, 0.5f, -1.2f), SillAt + Vector3.up * 0.2f); Mark(&quot;c7_moonlight&quot;);
+            yield return new WaitForSeconds(1.5f);
+            yield return Talk(M7(&quot;Goodnight, Bea.&quot;, &quot;238&quot;)); // THE ONLY TIME MITTENS SAYS &quot;BEA&quot;. Very quietly, eyes shut.
+            // #239 Boo opens one eye. Mittens doesn&#x27;t. Boo glows a little brighter, and goes to sleep. TODO(build): eye open + glow up
+            yield return new WaitForSeconds(1.2f);
+            // #239a HOLD. Several seconds of nothing but the quiet house.
+            yield return new WaitForSeconds(Hold(6.0f, 2.0f)); Mark(&quot;c7_hold_end&quot;);
+            // #240 the grandfather clock, stopped at 11:59 since Ch1, goes TICK. Once. Mittens&#x27; ear twitches.
+            Sfx.Play(&quot;tick&quot;, 0.5f, 1f); s.Set(&quot;c7_tick&quot;); Mark(&quot;c7_tick&quot;); // TODO(build): ear twitch
+            yield return new WaitForSeconds(2.2f);
+            // #241 end card
+            s.Set(&quot;ch7_done&quot;); Step = C7Done; App.Persist();
+            yield return Card(&quot;CHAPTER 7 COMPLETE&quot;, &quot;Grandma&#x27;s Last Lesson&quot;, 4.5f, &quot;card-ch7&quot;);
+            UI.I.Toast(&quot;NEXT: CHAPTER 8, THE LAST MIDNIGHT&quot;, 4f);
+            SceneOut();
+        }
+
+        // ---------------- secrets ----------------
+
+        IEnumerator Nook7()
+        {   // S1: Act II Mittens stops at the doorway (&quot;I&#x27;ll wait here.&quot;). After Boo is home, WITH Mittens: she walks in, sits in Grandma&#x27;s chair on the shawl. No words.
+            var s = App.Save;
+            if (!BooBack7) { if (!s.Has(&quot;c7_nook_wait&quot;)) { s.Set(&quot;c7_nook_wait&quot;); yield return Talk(M7(&quot;I&#x27;ll wait here.&quot;, &quot;s1&quot;)); } yield break; }
+            SceneIn(); Mark(&quot;c7_s1&quot;); // TODO(build): Mittens walks in slowly, sits on the shawl, a moment
+            yield return new WaitForSeconds(Hold(4.0f, 1.5f));
+            s.Set(&quot;c7_s1_nook&quot;); App.Persist(); UI.I.Toast(&quot;Secret found! Grandma&#x27;s reading nook.&quot;, 3f); SceneOut();
+        }
+        IEnumerator HeightMarks7()
+        {   // S2: &quot;Kit, 3.&quot; &quot;Kit, 4. Bit the moth.&quot; &quot;Kit, 5.&quot; Kit&#x27;s rescue gets a bit faster.
+            SceneIn(); var s = App.Save; Mark(&quot;c7_s2&quot;);
+            UI.I.Toast(&quot;Pencil lines: \&quot;Kit, 3.\&quot; \&quot;Kit, 4. Bit the moth.\&quot; \&quot;Kit, 5.\&quot;&quot;, 3.5f); yield return new WaitForSeconds(2.5f);
+            yield return Talk(K7(&quot;I&#x27;ve been down here?&quot;, &quot;s2a&quot;), M7(&quot;You fell asleep under that bench every time your father came.&quot;, &quot;s2b&quot;), K7(&quot;...Huh.&quot;, &quot;s2c&quot;));
+            s.Set(&quot;c7_s2_marks&quot;); App.Persist(); UI.I.Toast(&quot;Secret found! Kit&#x27;s height marks. (Kit&#x27;s rescue is a bit faster.)&quot;, 3f); SceneOut(); // TODO(build): rescue speed bump
         }
     }
 }
