@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Open Items">
-<meta name="x-open-version" content="1.1">
+<meta name="x-open-version" content="1.2">
 <title>Open Items</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1c1a;--muted:#6b6862;--line:#e3e0d9;--accent:#2f6f4f;--accent-ink:#fff;--warn:#9a5b00;--chip:#efede8}
@@ -58,7 +58,7 @@ details summary{cursor:pointer;color:var(--muted);margin:22px 0 8px}
   <section id="app" class="hide">
     <button class="lock" id="lock" type="button">Lock</button>
     <h1>Open items</h1>
-    <p class="sub">What's still open across your chats. Reply under any item and tap Save.</p>
+    <p class="sub">What's still open across your chats. Reply under any item. It saves by itself as you type.</p>
     <div id="status" class="status">Loading…</div>
     <div id="today"></div>
     <div id="older"></div>
@@ -144,7 +144,9 @@ function renderItem(day, it){
     btn.disabled = false;
   }
   btn.onclick = save;
-  ta.oninput = ()=>{ drafts[id] = ta.value; note.textContent = "Not saved yet"; };
+  let tmr = null;
+  ta.oninput = ()=>{ drafts[id] = ta.value; note.textContent = "Saving soon…"; clearTimeout(tmr); tmr = setTimeout(save, 1200); };
+  ta.onblur = ()=>{ if(drafts[id] !== undefined){ clearTimeout(tmr); save(); } };
   const chips = el("div","chips");
   ["Done","Not yet","Drop it","Remind me tomorrow"].forEach(c=>{
     const b = el("button","chip",c); b.type="button";
