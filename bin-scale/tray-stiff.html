@@ -13,8 +13,8 @@ b.red{color:#ff7a6e}
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div style="display:none"><button id="play"></button><input id="h" type="range" min="0" max="12" value="0"><span id="hv"></span></div>
-<div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="screw">Screws, cut</button></div>
-<p>509 + 511, drawing only, not printed. <b class="red">Red</b> = spacer, 52 mm wide (was 26), same fingers down the bar, pocket 1.5 mm deep (was 3). <b>Change from the ribs:</b> ribs under the floor could not print (the tray prints floor down, they would hang over air), so the floor is thicker instead: 8.5 mm (was 5), added on top, about 5 times stiffer. Screw heads sit in round-end pockets on 3.5 mm of floor (was 2), and a hidden ring makes the plastic round each slot print solid. 285 g, 6 h 24 m; spacer 8 g, 23 m. Tap <b>Screws, cut</b>.</p>
+<div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="floor">Floor, cut</button><button id="screw">Screws, cut</button></div>
+<p><b>No ribs any more.</b> Ribs under the floor could not print, so the floor is just thicker. <b style="color:#7fb2ee">Blue</b> = the 3.5 mm of plastic added on top of the old 5 mm floor (8.5 mm total, about 5 times stiffer). <b class="red">Red</b> = spacer, 52 mm wide (was 26). Tap <b>Floor, cut</b> to see the thickness; <b>Screws, cut</b> for the screw pockets. 285 g, 6 h 24 m. Not printed.</p>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -42,11 +42,12 @@ document.getElementById('cut').onclick = () => setCut(!cutOn);
 function view(pos, tgt) { cam.position.set(...pos); ctl.target.set(...tgt); ctl.update(); }
 const whole = () => view([CX + 260, 260, CZ - 380], [CX, 40, CZ]);
 document.getElementById('all').onclick = whole;
+document.getElementById('floor').onclick = () => { setCut(true); view([-60, 75, -40], [-40, 40, 40]); };
 document.getElementById('screw').onclick = () => { setCut(true); sc.traverse(o => { if (o.isMesh) o.visible = true; }); view([110, 70, 26], [0, 40, 26]); };
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('tray-stiff.glb?v=4ae4ca7f', g => {
+new GLTFLoader().load('tray-stiff.glb?v=f970e5d5', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
