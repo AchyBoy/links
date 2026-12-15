@@ -13,9 +13,8 @@ b.red{color:#ff7a6e}
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div style="display:none"><button id="play"></button><input id="h" type="range" min="0" max="12" value="0"><span id="hv"></span></div>
-<div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="under">From under</button><button id="screw">Screws, cut</button></div>
-<p>509 idea, drawing only, not printed. <b class="red">Red</b> = spacer, now 52 mm wide (was 26), same fingers down the bar. <b style="color:#7fb2ee">Blue</b> = new ribs under the tray floor, 3.5 mm deep: a ring round the spacer and arms out to the corners, front left included. Ribs on BOTH sides now: over the chip bay (right) they are 1.5 mm deep so they clear the bay lid by 6.7 mm; they stay off the stop posts and the bar. Closest point to the base is still 6.2 mm. Tray 246 g. Tap From under to see the ribs.</p>
-<p><b>511:</b> spacer pocket is 1.5 mm deep now (was 3), so the floor under the screw heads is 3.5 mm (was 2). Heads still sit flush. The spacer is 1.5 mm shorter to match. The plastic round the screw slots gets printed solid (a slicer setting, not shown). Tap <b>Screws, cut</b> to see the floor under the heads.</p>
+<div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="screw">Screws, cut</button></div>
+<p>509 + 511, drawing only, not printed. <b class="red">Red</b> = spacer, 52 mm wide (was 26), same fingers down the bar, pocket 1.5 mm deep (was 3). <b>Change from the ribs:</b> ribs under the floor could not print (the tray prints floor down, they would hang over air), so the floor is thicker instead: 8.5 mm (was 5), added on top, about 5 times stiffer. Screw heads sit in round-end pockets on 3.5 mm of floor (was 2), and a hidden ring makes the plastic round each slot print solid. 285 g, 6 h 24 m; spacer 8 g, 23 m. Tap <b>Screws, cut</b>.</p>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -48,7 +47,7 @@ document.getElementById('under').onclick = () => { sc.traverse(o => { if (o.isMe
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('tray-stiff.glb?v=1feeb3f0', g => {
+new GLTFLoader().load('tray-stiff.glb?v=4ae4ca7f', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
