@@ -1,0 +1,2 @@
+{"name":"Bin scale chip","version":"9-a1c67b14","new_install_prompt_erase":true,
+ "builds":[{"chipFamily":"ESP32-S3","parts":[{"path":"scale-chip.bin?v=a1c67b14","offset":0}]}]}
