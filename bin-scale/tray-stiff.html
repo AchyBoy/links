@@ -47,7 +47,7 @@ document.getElementById('screw').onclick = () => { setCut(true); sc.traverse(o =
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('tray-stiff.glb?v=fdc28e67', g => {
+new GLTFLoader().load('tray-stiff.glb?v=d8809d28', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
