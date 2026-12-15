@@ -14,7 +14,7 @@ b.red{color:#ff7a6e}
 </head><body>
 <canvas id="c"></canvas><div style="display:none"><button id="play"></button><input id="h" type="range" min="0" max="12" value="0"><span id="hv"></span></div>
 <div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="floor">Floor, cut</button><button id="screw">Screws, cut</button></div>
-<p><b>No ribs any more.</b> Ribs under the floor could not print, so the floor is just thicker. <b style="color:#7fb2ee">Blue</b> = the 3.5 mm of plastic added on top of the old 5 mm floor (8.5 mm total, about 5 times stiffer). <b class="red">Red</b> = spacer, 52 mm wide (was 26). Tap <b>Floor, cut</b> to see the thickness; <b>Screws, cut</b>: screw heads now sit flush at the TOP of the blue, with 7 mm of plastic under each head (was 2). Same M4x25 flat heads, 7.5 mm into the bar. 285 g, 6 h 22 m. Not printed.</p>
+<p><b>No ribs any more.</b> Ribs under the floor could not print, so the floor is just thicker. <b style="color:#7fb2ee">Blue</b> = the 3.5 mm of plastic added on top of the old 5 mm floor (8.5 mm total, about 5 times stiffer). <b class="red">Red</b> = spacer, 52 mm wide (was 26). Tap <b>Floor, cut</b> to see the thickness; <b>Screws, cut</b>: flat-bottom pockets (no slanted heads) for M4 button heads on a small 8 mm washer, 3 mm deep so they sit flush, 4 mm of plastic under each. M4x25 button head goes 10 mm into the bar. 285 g, 6 h 22 m. Not printed.</p>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -47,7 +47,7 @@ document.getElementById('screw').onclick = () => { setCut(true); sc.traverse(o =
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('tray-stiff.glb?v=75a1f56a', g => {
+new GLTFLoader().load('tray-stiff.glb?v=fdc28e67', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
