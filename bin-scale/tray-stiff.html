@@ -14,7 +14,7 @@ b.red{color:#ff7a6e}
 </head><body>
 <canvas id="c"></canvas><div style="display:none"><button id="play"></button><input id="h" type="range" min="0" max="12" value="0"><span id="hv"></span></div>
 <div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button><button id="under">From under</button></div>
-<p>509 idea, drawing only, not printed. <b class="red">Red</b> = spacer, now 52 mm wide (was 26), same fingers down the bar. <b style="color:#7fb2ee">Blue</b> = new ribs under the tray floor, 3.5 mm deep: a ring round the spacer and arms out to the corners, front left included. Ribs stay off the chip bay (right), the stop posts and the bar, so the closest point to the base is still 6.2 mm. Tray 245 g. Tap From under to see the ribs.</p>
+<p>509 idea, drawing only, not printed. <b class="red">Red</b> = spacer, now 52 mm wide (was 26), same fingers down the bar. <b style="color:#7fb2ee">Blue</b> = new ribs under the tray floor, 3.5 mm deep: a ring round the spacer and arms out to the corners, front left included. Ribs on BOTH sides now: over the chip bay (right) they are 1.5 mm deep so they clear the bay lid by 6.7 mm; they stay off the stop posts and the bar. Closest point to the base is still 6.2 mm. Tray 246 g. Tap From under to see the ribs.</p>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -46,7 +46,7 @@ document.getElementById('under').onclick = () => { sc.traverse(o => { if (o.isMe
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('tray-stiff.glb?v=0cfad0ac', g => {
+new GLTFLoader().load('tray-stiff.glb?v=822587ed', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
