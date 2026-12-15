@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale chip setup (Android)</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:18px;background:#2b2e33;color:#eee;font:17px Roboto,-apple-system,sans-serif;line-height:1.45;overflow-wrap:break-word}
+button{font:inherit;font-size:19px;padding:14px 26px;border:0;border-radius:24px;background:#4b8cd7;color:#fff}button:disabled{opacity:.5}
+.box{background:#3a3e44;border-radius:12px;padding:12px 14px;margin:14px 0}#log{white-space:pre-wrap;font:13px monospace;color:#bbc;max-height:40vh;overflow:auto}
+#bar{height:14px;background:#444;border-radius:7px;overflow:hidden;margin:12px 0}#fill{height:100%;width:0;background:#4bd78c}</style></head><body>
+<h1 style="font-size:22px">Scale chip setup (Android)</h1>
+<div class="box">Plug the chip into the phone (hold the tiny <b>B</b> button while plugging in if it already has the scale program), then tap Start and pick the chip. Takes a couple of minutes. Keep the screen on.</div>
+<button id="go">Start</button>
+<div id="bar"><div id="fill"></div></div>
+<div id="st">Ready.</div>
+<div class="box" id="log"></div>
+<script type="module">
+import { ESPLoader, Transport } from 'https://unpkg.com/esptool-js@0.5.4/bundle.js';
+import { serial } from 'https://unpkg.com/web-serial-polyfill@1.0.15/dist/serial.js';
+const log = s => { const l = document.getElementById('log'); l.textContent += s + '\n'; l.scrollTop = 1e9; };
+const st = s => document.getElementById('st').textContent = s;
+const term = { clean() {}, writeLine: log, write: log };
+document.getElementById('go').onclick = async () => {
+  const b = document.getElementById('go'); b.disabled = true;
+  try {
+    if (!navigator.usb) throw new Error('This browser has no USB access. Use Chrome on Android.');
+    st('Pick the chip in the list...');
+    const port = await serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    st('Downloading the scale program...');
+    const buf = new Uint8Array(await (await fetch('scale-chip.bin?v=a1c67b14')).arrayBuffer());
+    let data = ''; for (let i = 0; i < buf.length; i += 0x8000) data += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    st('Connecting to the chip...');
+    const transport = new Transport(port, true);
+    const esp = new ESPLoader({ transport, baudrate: 115200, terminal: term });
+    log(await esp.main());
+    st('Installing (about 2 min)...');
+    await esp.writeFlash({ fileArray: [{ data, address: 0 }], flashSize: 'keep', flashMode: 'keep', flashFreq: 'keep', eraseAll: false, compress: true,
+      reportProgress: (i, w, t) => { document.getElementById('fill').style.width = (100 * w / t).toFixed(0) + '%'; } });
+    await esp.after('hard_reset');
+    st('DONE. Unplug the chip. It shows up in the app as BinScale-XXXX.');
+  } catch (e) { st('Stopped: ' + (e.message || e)); log(String(e && e.stack || e)); b.disabled = false; }
+};
+</script></body></html>
