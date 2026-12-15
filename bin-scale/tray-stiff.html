@@ -42,7 +42,7 @@ document.getElementById('cut').onclick = () => setCut(!cutOn);
 function view(pos, tgt) { cam.position.set(...pos); ctl.target.set(...tgt); ctl.update(); }
 const whole = () => view([CX + 260, 260, CZ - 380], [CX, 40, CZ]);
 document.getElementById('all').onclick = whole;
-document.getElementById('floor').onclick = () => { setCut(true); view([-60, 75, -40], [-40, 40, 40]); };
+document.getElementById('floor').onclick = () => { setCut(true); view([45, 52, 75], [0, 44, 75]); };
 document.getElementById('screw').onclick = () => { setCut(true); sc.traverse(o => { if (o.isMesh) o.visible = true; }); view([110, 70, 26], [0, 40, 26]); };
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
