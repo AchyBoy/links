@@ -14,7 +14,7 @@ b.red{color:#ff7a6e}
 </head><body>
 <canvas id="c"></canvas><div style="display:none"><button id="play"></button><input id="h" type="range" min="0" max="12" value="0"><span id="hv"></span></div>
 <div class="bar"><button id="cut">Cut in half</button><button id="all">Whole view</button></div>
-<p>For flat boxes like GFIs: no lip on the front, boxes slide straight in and out. 3 clips (both sides + back). Arrows thicker (tip 2.6 mm, was 1.2) and a bit wider, about 3x the grip. 173 g, 5 h 55 m. Needs the NEW tray with the back window. Blue = collar, white = the new tray. Not printed.</p>
+<p>For flat boxes like GFIs: no lip on the front, boxes slide straight in and out. 3 clips (both sides + back). Arrows thicker (tip 2.6 mm, was 1.2) and a bit wider, point cut flat (no blob tip) with 0.3 mm room under the window roof. 173 g, 5 h 55 m. Needs the NEW tray with the back window. Blue = collar, white = the new tray. Not printed.</p>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -45,7 +45,7 @@ document.getElementById('all').onclick = whole;
 let anim = null;
 document.getElementById('play').onclick = () => { const t0 = performance.now(); cancelAnimationFrame(anim);
   (function step(t) { const k = Math.min(1, (t - t0) / 2500); setH((8 * (1 - k)).toFixed(2)); if (k < 1) anim = requestAnimationFrame(step); })(t0); };
-new GLTFLoader().load('collar-open.glb?v=a19c100d', g => {
+new GLTFLoader().load('collar-open.glb?v=987913d6', g => {
   sc.add(g.scene);
   g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; if (/lid|hooks/.test(o.name)) lid.push(o); } });
   setCut(false); whole();
