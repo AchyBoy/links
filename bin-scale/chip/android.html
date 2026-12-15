@@ -21,7 +21,7 @@ document.getElementById('go').onclick = async () => {
   try {
     if (!navigator.usb) throw new Error('This browser has no USB access. Use Chrome on Android.');
     st('Pick the chip in the list...');
-    const port = await serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    const port = await serial.requestPort({});
     st('Downloading the scale program...');
     const buf = new Uint8Array(await (await fetch('scale-chip.bin?v=a1c67b14')).arrayBuffer());
     let data = ''; for (let i = 0; i < buf.length; i += 0x8000) data += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
