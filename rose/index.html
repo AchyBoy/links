@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rose texts Mat</title>
+<style>
+  body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:20px;background:#fff;color:#111;max-width:520px}
+  h1{font-size:22px;margin:0 0 6px}
+  #st{font-size:18px;margin:10px 0 18px;padding:14px;border-radius:12px;background:#f2f2f2}
+  #st.on{background:#e6f6ea;color:#0a6b2a}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  button{font-size:18px;padding:14px 18px;border-radius:12px;border:0;background:#1f6feb;color:#fff;flex:1;min-width:90px}
+  button.off{background:#b42318}
+  button:disabled{opacity:.5}
+  h2{font-size:16px;margin:22px 0 8px}
+  .it{border-top:1px solid #eee;padding:10px 0;font-size:15px}
+  .t{color:#666;font-size:13px}
+</style></head><body>
+<h1>Rose texts Mat</h1>
+<div class="t">She answers Mat's own texts only, signed *Rose*. Off by itself when the time runs out.</div>
+<div id="st">Loading...</div>
+<div class="row">
+  <button data-h="1">On 1 hr</button><button data-h="2">On 2 hr</button><button data-h="4">On 4 hr</button>
+</div>
+<div class="row"><button class="off" data-h="0">Turn off</button></div>
+<h2>What Rose sent</h2>
+<div id="log"><div class="t">Nothing yet.</div></div>
+<script>
+const API = "https://api.jobhubgo.com/api/yam/";
+const key = (location.hash.match(/k=([a-z0-9-]+)/) || [])[1];
+const st = document.getElementById("st"), lg = document.getElementById("log");
+const tm = (d) => new Date(d).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+function show(d) {
+  const until = Date.parse(d?.on_until || 0);
+  if (until > Date.now()) { st.className = "on"; st.textContent = "ON until " + tm(until); }
+  else { st.className = ""; st.textContent = "OFF"; }
+}
+async function load() {
+  if (!key) { st.textContent = "This page needs your private link."; return; }
+  try {
+    const r = await (await fetch(API + key, { cache: "no-store" })).json(); show(r.data);
+    const l = await (await fetch(API + key + "-log", { cache: "no-store" })).json();
+    const items = (l.data?.items || []).slice().reverse();
+    if (items.length) lg.innerHTML = items.map((e) =>
+      `<div class="it"><div class="t">${tm(e.at)}${e.live ? "" : " (dry run, not sent)"}</div><div>Mat: ${esc(e.mat)}</div><div><b>${esc(e.text)}</b></div></div>`).join("");
+  } catch { st.textContent = "Could not reach the server. Try again."; }
+}
+document.querySelectorAll("button").forEach((b) => b.onclick = async () => {
+  document.querySelectorAll("button").forEach((x) => x.disabled = true);
+  st.className = ""; st.textContent = "Saving...";
+  const h = Number(b.dataset.h), now = Date.now();
+  const data = h ? { on_at: new Date(now).toISOString(), on_until: new Date(now + h * 3600e3).toISOString() } : { on_at: null, on_until: null, off_at: new Date(now).toISOString() };
+  try {
+    const r = await (await fetch(API + key, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, updatedAt: now }) })).json();
+    show(r.data);
+  } catch { st.textContent = "Did not save. Try again."; }
+  document.querySelectorAll("button").forEach((x) => x.disabled = false);
+});
+load();
+addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body></html>
