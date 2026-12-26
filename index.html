@@ -4,7 +4,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="x-links-version" content="v1.10">
+<meta name="x-links-version" content="v1.11">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Links">
@@ -46,7 +46,8 @@
   <div class="upd" id="upd"></div>
   <div class="tip" id="tip" style="display:none">To keep this on your phone: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</div>
   <input class="q" id="q" placeholder="Search your links" autocomplete="off">
-  <div id="macl"></div>
+  <div id="mymac"></div>
+<div id="macl"></div>
   <div id="list"><div class="empty">Loading…</div></div>
 </div>
 <script>
@@ -223,6 +224,28 @@
     }).catch(function(err){ mlMsg[site] = {t:err.message, c:'bad'}; mlRender(); });
   }
   mlLoad();
+
+  // ---------- My Mac remote control: look, and OFF. There is deliberately no "on" here. ----------
+  // On = opening the My Mac app with Face ID. See jobhub-backend/src/routes/myMac.ts.
+  var MM = 'https://api.jobhubgo.com/api/my-mac/main', mm = null, mmMsg = '', mmBusy = false;
+  function mmLoad(){ return fetch(MM + '/state?k=' + KEY, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ mm = j; mmRender(); }).catch(function(){}); }
+  function mmRender(){
+    if (!$('mymac')) return;
+    if (!mm || !mm.last_seen) { $('mymac').innerHTML = ''; return; }
+    var gone = Date.now() - new Date(mm.last_seen).getTime() > 90000;
+    var t = mm.locked ? 'Off. Your phone is locked out until you allow it again at the Mac.'
+      : mm.door_open ? 'OPEN right now.' : 'Closed. It only opens when you use the My Mac app.';
+    $('mymac').innerHTML = '<h2>My Mac remote control</h2><div class="card"><div class="t">' + t + '</div>' +
+      (gone ? '<div class="d warn">The Mac hasn\u2019t checked in for a while. If it lost the server it shuts the door itself within 5 minutes.</div>' : '') +
+      (mm.locked ? '' : '<div class="row"><button id="mmoff" ' + (mmBusy ? 'disabled ' : '') + 'style="background:#c62828;color:#fff;border:0">' + (mmBusy ? 'Turning off\u2026' : 'Off') + '</button></div>') +
+      (mmMsg ? '<div class="d warn">' + mmMsg + '</div>' : '') + '</div>';
+    if ($('mmoff')) $('mmoff').addEventListener('click', function(){
+      if (mmBusy) return; mmBusy = true; mmMsg = ''; mmRender();
+      fetch(MM + '/off?k=' + KEY, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(function(r){ if (!r.ok) throw 0; mmBusy = false; return mmLoad(); })
+        .catch(function(){ mmBusy = false; mmMsg = 'That did not go through. Try again.'; mmRender(); });
+    });
+  }
+  mmLoad(); setInterval(function(){ if (!document.hidden && !mmBusy) mmLoad(); }, 15000);
 })();
 </script>
 </body>
