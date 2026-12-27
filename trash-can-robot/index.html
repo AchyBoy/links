@@ -1,0 +1,26 @@
+<!doctype html><html><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Trash can tug</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>body{margin:0;background:#2b2e33;color:#eee;font:16px -apple-system,sans-serif}
+model-viewer{width:100%;height:66vh;background:#8d959e}
+#b{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 0}
+#b button{flex:1 1 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#474c54;color:#fff;font:600 15px -apple-system,sans-serif}
+#b button.on{background:#f0a51e;color:#1c1c1c}
+p{margin:10px 14px;line-height:1.35}small{color:#b9bec6}
+.h{box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:#14161a;border:1px solid #fff;color:#fff;font:700 11px/18px -apple-system,sans-serif;text-align:center;pointer-events:none}
+#k{display:none;margin:10px 14px;padding:0;list-style:none;columns:2;line-height:1.6;font-size:15px}#k b{color:#f0a51e}
+.off .h{display:none}</style></head><body>
+<model-viewer id="m" class="off" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.1" camera-orbit="40deg 68deg auto" alt="Small robot tug pulling a trash can"></model-viewer>
+<div id="b"></div><ol id="k"></ol><p id="t"></p>
+<p><small>Concept only. The tug is about 18" wide and 27" long with the bumper. The can is a typical 96 gallon size, not measured from yours. The bar on the front is a guess, some cans have one and some do not.</small></p>
+<script>
+const L={"haul": {"GPS antenna": [1.2859, 1.2573, -0.127], "Computer box": [1.103, 0.3708, -0.0], "Batteries": [1.0929, 0.1524, 0.1016], "Wheelchair motor + wheel": [0.8744, 0.127, 0.2362], "Swivel wheel": [1.23, 0.0508, 0.0305], "Bumper + sensors": [1.3951, 0.1651, -0.0], "Lift hooks + pad": [0.632, 0.7432, 0.0762], "Swivel plate": [0.8744, 0.2286, 0.094], "Lift motor": [0.725, 0.5044, -0.0]}, "turn": {"GPS antenna": [1.1205, 1.2573, -0.3534], "Computer box": [1.0546, 0.3708, -0.1407], "Batteries": [1.1091, 0.1524, -0.0544], "Wheelchair motor + wheel": [1.0199, 0.127, 0.1861], "Swivel wheel": [1.1734, 0.0508, -0.1949], "Bumper + sensors": [1.2848, 0.1651, -0.3206], "Lift hooks + pad": [0.632, 0.7432, 0.0762], "Swivel plate": [0.8744, 0.2286, 0.094], "Lift motor": [0.725, 0.5044, -0.0]}, "hook": {"GPS antenna": [1.3081, 1.2573, -0.127], "Computer box": [1.1252, 0.3708, -0.0], "Batteries": [1.1151, 0.1524, 0.1016], "Wheelchair motor + wheel": [0.8966, 0.127, 0.2362], "Swivel wheel": [1.2522, 0.0508, 0.0305], "Bumper + sensors": [1.4173, 0.1651, -0.0], "Lift hooks + pad": [0.6833, 0.6858, 0.0762], "Swivel plate": [0.8966, 0.2286, 0.094], "Lift motor": [0.7595, 0.4763, -0.0]}, "drop": {"GPS antenna": [1.8922, 1.2573, -0.7174], "Computer box": [1.8337, 0.3708, -0.5025], "Batteries": [1.8913, 0.1524, -0.4182], "Wheelchair motor + wheel": [1.8105, 0.127, -0.1746], "Swivel wheel": [1.9506, 0.0508, -0.5608], "Bumper + sensors": [2.0575, 0.1651, -0.6903], "Lift hooks + pad": [1.5442, 0.6045, -0.1601], "Swivel plate": [1.719, 0.2286, -0.2836], "Lift motor": [1.5535, 0.4356, -0.2674]}},V={"haul": "7c30188e", "turn": "436cbaa6", "hook": "91fbb649", "drop": "05775fe0"},T={"haul": "<b>Hauling.</b> The tug pulls from the front. The front edge of the can is up about 2 inches, just enough not to drag, and the can rolls on its own back wheels.", "turn": "<b>Turning.</b> The arm sits on a swivel plate, so the tug can turn while the can follows like a trailer.", "hook": "<b>Hooking up.</b> It backs up to the front of the can. Two hooks come up under the bar, the rubber pad rests on the can, and the lift motor raises the front edge.", "drop": "<b>Let go.</b> It sets the can down, lowers the hooks out from under the bar, and steers off to the side so the truck arm has room."},N={haul:'Hauling',turn:'Turning',hook:'Hooking up',drop:'Let go'};
+const m=document.getElementById('m'),b=document.getElementById('b'),t=document.getElementById('t');
+function show(p){m.src=p+'.glb?v='+V[p];t.innerHTML=T[p];[...b.children].forEach(x=>{if(x.dataset.p)x.classList.toggle('on',x.dataset.p===p)});
+m.querySelectorAll('.h').forEach(x=>x.remove());let i=0;for(const k in L[p]){const h=document.createElement('div');h.className='h';h.slot='hotspot-'+p+(i++);h.dataset.position=L[p][k].map(n=>n+'m').join(' ');h.textContent=i;m.appendChild(h)}}
+for(const p in N){const x=document.createElement('button');x.dataset.p=p;x.textContent=N[p];x.onclick=()=>show(p);b.appendChild(x)}
+const k=document.getElementById('k');k.innerHTML=Object.keys(L.haul).map((n,i)=>'<li><b>'+(i+1)+'</b> '+n+'</li>').join('');
+const l=document.createElement('button');l.textContent='Labels';l.onclick=()=>{const on=!m.classList.toggle('off');l.classList.toggle('on',on);k.style.display=on?'block':'none'};b.appendChild(l);
+const q=location.hash.slice(1).split(',');show(N[q[0]]?q[0]:'haul');if(q.includes('labels'))l.click();
+</script></body></html>
